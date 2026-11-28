@@ -294,3 +294,5 @@ html[data-titlebar='true'] .fixed.inset-0 { top: var(--titlebar-h); }
 .plate-dots::before { background-image: radial-gradient(rgb(56 189 248 / .45) 1.5px, transparent 1.6px); background-size: 10px 10px; }
 .plate-grid::before { background-image: linear-gradient(rgb(34 197 94 / .3) 1px, transparent 1px), linear-gradient(90deg, rgb(34 197 94 / .3) 1px, transparent 1px); background-size: 12px 12px; }
 .plate-flame::before { background-image: linear-gradient(0deg, rgb(239 68 68 / .45), rgb(249 115 22 / .25) 60%, transparent); }
+
+.deco-flicker-anim { animation: deco-flicker .7s ease-in-out infinite alternate; }

@@ -3,6 +3,12 @@ export interface Release { version: string; date: string; en: string[]; ar: stri
 
 export const CHANGELOG: Release[] = [
   {
+    version: '1.2.7',
+    date: '2026-11-28',
+    en: ['Redesigned avatar decorations: crown, wings, halo, horns, ears, flowers, flames, stars and hearts are now detailed vector art'],
+    ar: ['إعادة تصميم إطارات الصورة: التاج، الأجنحة، الهالة، القرون، الأذان، الورود، اللهب، النجوم والقلوب صارت رسومات احترافية'],
+  },
+  {
     version: '1.2.6',
     date: '2026-11-28',
     en: ['Fixed: the member list scrollbar no longer flickers', 'New decoration shapes: crown, cat and bunny ears, horns, halo, wings, flowers, flames, orbiting stars and hearts', 'More profile effects, name styles and patterned nameplates; tags can use emoji'],
