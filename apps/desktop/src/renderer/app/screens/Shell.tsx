@@ -267,7 +267,7 @@ function GuildSidebar({ guild, onInvite }: { guild: Guild; onInvite: () => void 
   return (
     <>
       <ServerMenu guild={guild} onInvite={onInvite} onSettings={() => setGs(true)} onCreateChannel={() => setCreate({ category: null, kind: 'channel' })} onCreateCategory={() => setCreate({ category: null, kind: 'category' })} />
-      <ul className="flex-1 overflow-y-auto px-2 pb-3">
+      <ul className="flex-1 overflow-y-auto overflow-x-hidden px-2 pb-3">
         {loose.map(renderChannel)}
         {cats.map(({ cat, children }) => (
           <ContextMenu key={cat.id}>
@@ -456,7 +456,7 @@ function MemberList({ guild }: { guild: Guild }) {
   const online = members.filter(isOnline);
   const offline = members.filter((m) => !isOnline(m));
   return (
-    <aside aria-label={t('guild.members')} className="hidden w-60 shrink-0 overflow-y-auto bg-surface px-2 py-4 lg:block">
+    <aside aria-label={t('guild.members')} className="hidden w-60 shrink-0 overflow-y-auto overflow-x-hidden bg-surface px-2 py-4 [scrollbar-gutter:stable] lg:block">
       <h3 className="px-2 text-2xs font-bold uppercase tracking-wide text-faint">{t('guild.online')} — {online.length}</h3>
       <ul className="mb-4 mt-1 flex flex-col gap-0.5">{online.map((m) => <MemberRow key={m.userId} m={m} on guild={guild} />)}</ul>
       {offline.length > 0 && (

@@ -3,6 +3,12 @@ export interface Release { version: string; date: string; en: string[]; ar: stri
 
 export const CHANGELOG: Release[] = [
   {
+    version: '1.2.6',
+    date: '2026-11-28',
+    en: ['Fixed: the member list scrollbar no longer flickers', 'New decoration shapes: crown, cat and bunny ears, horns, halo, wings, flowers, flames, orbiting stars and hearts', 'More profile effects, name styles and patterned nameplates; tags can use emoji'],
+    ar: ['انحلت: شريط التمرير في قائمة الأعضاء ما عاد يطلع ويختفي', 'أشكال إطارات جديدة: تاج، أذان قطة وأرنب، قرون، هالة، أجنحة، ورود، لهب، ونجوم وقلوب تدور', 'تأثيرات وستايلات أسماء وخلفيات منقوشة أكثر، والتاق يقبل إيموجي'],
+  },
+  {
     version: '1.2.5',
     date: '2026-11-28',
     en: ['Fixed: everyone can see your profile banner now', 'Connections on your profile: Instagram, YouTube, TikTok, PlayStation, Steam and more', 'A tag next to your name, plus many more decorations, effects, name styles and nameplates', 'Zooming into a stream no longer shows an error'],
