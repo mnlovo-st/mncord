@@ -6,7 +6,7 @@ import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Avatar } from '../../ui/Avatar';
 import { Button } from '../../ui/Button';
-import { DECORATIONS, EFFECTS, NAMEPLATES, NAME_STYLES, nameplateClass, ProfileEffect, StyledName } from '../../ui/Cosmetics';
+import { DECORATIONS, EFFECTS, LINK_LABEL, LINK_TYPES, NAMEPLATES, NAME_STYLES, nameplateClass, ProfileEffect, ProfileLinks, StyledName, UserTag } from '../../ui/Cosmetics';
 import { DevBadge } from '../../ui/DevBadge';
 import { ImageCropper } from '../../ui/ImageCropper';
 import { Input } from '../../ui/Input';
@@ -85,7 +85,8 @@ export function ProfileTab() {
     setSaving(true);
     setMsg(null);
     try {
-      const style = Object.fromEntries(Object.entries(p.style).filter(([, v]) => v)) as ProfileStyle;
+      const links = (p.style.links ?? []).filter((l) => l.handle.trim()).map((l) => ({ type: l.type, handle: l.handle.trim() }));
+      const style = Object.fromEntries(Object.entries({ ...p.style, links: links.length ? links : undefined }).filter(([, v]) => v)) as ProfileStyle;
       set({
         me: await api<SelfUser>('PATCH', '/users/@me', {
           displayName: p.displayName.trim() || null,
@@ -177,6 +178,34 @@ export function ProfileTab() {
             </div>
           </div>
 
+          {/* tag next to your name + connected accounts */}
+          <div className="rounded-xl border border-border p-4">
+            <p className="mb-2 text-2xs font-bold uppercase tracking-wide text-muted">{t('cos.tag')}</p>
+            <div className="mb-1 flex flex-wrap items-center gap-2">
+              <input value={p.style.tag?.text ?? ''} maxLength={6} placeholder="VOID" aria-label={t('cos.tag')} onChange={(e) => setP({ ...p, style: { ...p.style, tag: e.target.value.trim() ? { text: e.target.value.toUpperCase(), color: p.style.tag?.color ?? '#7c3aed' } : null } })}
+                className="h-9 w-28 rounded-sm border border-border-input bg-surface-input px-2 font-display font-bold uppercase text-text outline-none focus:border-focus" />
+              <input type="color" value={p.style.tag?.color ?? '#7c3aed'} aria-label={t('profileEdit.color')} onChange={(e) => p.style.tag && setP({ ...p, style: { ...p.style, tag: { ...p.style.tag, color: e.target.value } } })} className="h-9 w-12 cursor-pointer rounded-sm bg-transparent" />
+              <UserTag tag={p.style.tag} />
+            </div>
+            <p className="mb-4 text-xs text-faint">{t('cos.tagSub')}</p>
+            <p className="mb-2 text-2xs font-bold uppercase tracking-wide text-muted">{t('cos.links')}</p>
+            <div className="flex flex-col gap-2">
+              {(p.style.links ?? []).map((l, i) => (
+                <div key={i} className="flex gap-2">
+                  <select value={l.type} aria-label={t('cos.links')} onChange={(e) => setP({ ...p, style: { ...p.style, links: (p.style.links ?? []).map((x, j) => (j === i ? { ...x, type: e.target.value } : x)) } })} className="h-9 rounded-sm border border-border-input bg-surface-input px-2 text-text">
+                    {LINK_TYPES.map((k) => <option key={k} value={k}>{LINK_LABEL[k]}</option>)}
+                  </select>
+                  <input value={l.handle} maxLength={100} placeholder={t('cos.handle')} aria-label={t('cos.handle')} dir="ltr" onChange={(e) => setP({ ...p, style: { ...p.style, links: (p.style.links ?? []).map((x, j) => (j === i ? { ...x, handle: e.target.value } : x)) } })}
+                    className="h-9 min-w-0 flex-1 rounded-sm border border-border-input bg-surface-input px-2 text-text outline-none focus:border-focus" />
+                  <button type="button" aria-label={t('common.delete')} onClick={() => setP({ ...p, style: { ...p.style, links: (p.style.links ?? []).filter((_, j) => j !== i) } })} className="px-2 text-faint hover:text-danger-text"><Trash2 className="size-4" /></button>
+                </div>
+              ))}
+              {(p.style.links ?? []).length < 12 && (
+                <Button size="sm" variant="secondary" className="self-start" onClick={() => setP({ ...p, style: { ...p.style, links: [...(p.style.links ?? []), { type: 'instagram', handle: '' }] } })}>+ {t('cos.addLink')}</Button>
+              )}
+            </div>
+          </div>
+
           <Input label={t('profileEdit.status')} value={p.status} maxLength={128} onChange={(e) => setP({ ...p, status: e.target.value })} placeholder={t('profileEdit.statusHint')} />
           <label className="flex flex-col gap-2">
             <span className="text-2xs font-bold uppercase tracking-wide text-muted">{t('profileEdit.about')}</span>
@@ -205,9 +234,10 @@ export function ProfileTab() {
                 <div className="-mt-10 mb-2 w-fit rounded-full border-[6px] border-popover">
                   <Avatar name={name} src={avatarUrl(me.avatarKey)} size={80} status="online" cutout="border-popover" decoration={p.style.decoration} />
                 </div>
-                <p className="flex items-center gap-2 font-display text-xl font-bold" dir="auto"><StyledName style={p.style}>{name}</StyledName><DevBadge flags={me.flags} size="md" /></p>
+                <p className="flex items-center gap-2 font-display text-xl font-bold" dir="auto"><StyledName style={p.style}>{name}</StyledName><DevBadge flags={me.flags} size="md" /><UserTag tag={p.style.tag} /></p>
                 <p className="text-sm text-muted">{me.username}{p.pronouns ? ` · ${p.pronouns}` : ''}</p>
                 {p.status && <p className="mt-2 text-sm" dir="auto">{p.status}</p>}
+                <div className="mt-3"><ProfileLinks links={(p.style.links ?? []).filter((l) => l.handle.trim())} /></div>
                 {p.bio && (
                   <div className="mt-3 border-t border-border pt-3">
                     <p className="mb-1 text-2xs font-bold uppercase tracking-wide text-muted">{t('profileEdit.about')}</p>

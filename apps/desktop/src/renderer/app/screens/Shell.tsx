@@ -8,7 +8,7 @@ import { Avatar } from '../../ui/Avatar';
 import { Button } from '../../ui/Button';
 import { ChannelCategory, ChannelItem } from '../../ui/ChannelItem';
 import { ContextMenu, ContextMenuContent, ContextMenuTrigger, MenuCheckbox, MenuItem, MenuSeparator } from '../../ui/ContextMenu';
-import { nameplateClass, StyledName } from '../../ui/Cosmetics';
+import { nameplateClass, StyledName, UserTag } from '../../ui/Cosmetics';
 import { DevBadge } from '../../ui/DevBadge';
 import { GuildIcon, HomeMark } from '../../ui/GuildIcon';
 import { Modal } from '../../ui/Modal';
@@ -410,6 +410,7 @@ function MemberRow({ m, on, guild }: { m: Member; on: boolean; guild: Guild }) {
                 <span style={{ color: u.style?.nameStyle ? undefined : m.userId === guild.ownerId ? 'var(--c-accent-text)' : 'var(--c-text-muted)' }}>{name}</span>
               </StyledName>
               <DevBadge flags={u.flags} />
+              <UserTag tag={u.style?.tag} />
             </span>
             {on && act && <span className="flex items-center gap-1 truncate text-xs text-faint"><Gamepad2 aria-hidden className="size-3 shrink-0" /><span className="truncate">{act.line}</span></span>}
           </span>

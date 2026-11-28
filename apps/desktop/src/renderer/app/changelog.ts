@@ -3,6 +3,12 @@ export interface Release { version: string; date: string; en: string[]; ar: stri
 
 export const CHANGELOG: Release[] = [
   {
+    version: '1.2.5',
+    date: '2026-11-28',
+    en: ['Fixed: everyone can see your profile banner now', 'Connections on your profile: Instagram, YouTube, TikTok, PlayStation, Steam and more', 'A tag next to your name, plus many more decorations, effects, name styles and nameplates', 'Zooming into a stream no longer shows an error'],
+    ar: ['انحلت: البنر حقك صار يشوفه الكل', 'اربط حساباتك في البروفايل: انستا، يوتيوب، تيك توك، بلايستيشن، ستيم وغيرها', 'تاق جنب اسمك، ومعها إطارات وتأثيرات وستايلات أسماء وخلفيات أكثر بكثير', 'التكبير داخل الشير ما عاد يطلع خطأ'],
+  },
+  {
     version: '1.2.4',
     date: '2026-11-28',
     en: ['The noise suppression button now clearly shows when it is on (lit blue) or off (crossed out)'],

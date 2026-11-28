@@ -106,6 +106,8 @@ export const UpdateProfileInput = z.object({
     effect: z.string().regex(/^[a-z0-9-]{1,32}$/).nullable().optional(),
     nameStyle: z.string().regex(/^[a-z0-9-]{1,32}$/).nullable().optional(),
     nameplate: z.string().regex(/^[a-z0-9-]{1,32}$/).nullable().optional(),
+    tag: z.object({ text: z.string().trim().min(1).max(6), color: z.string().regex(/^#[0-9a-f]{6}$/i) }).nullable().optional(),
+    links: z.array(z.object({ type: z.enum(['instagram', 'youtube', 'tiktok', 'playstation', 'xbox', 'steam', 'twitch', 'x', 'snapchat', 'github', 'spotify', 'epic', 'website']), handle: z.string().trim().min(1).max(100) })).max(12).optional(),
   }).nullable().optional(),
 });
 export const ChangeUsernameInput = z.object({ username, password: z.string().min(1).max(128) });

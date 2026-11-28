@@ -10,9 +10,12 @@ import { api, avatarUrl } from '../api';
 import { loopSound, playSound } from '../sounds';
 import { set, useStore } from '../store';
 import { joinVoice } from '../voice';
-import { ProfileEffect, StyledName } from '../../ui/Cosmetics';
+import { ProfileEffect, ProfileLinks, StyledName, UserTag } from '../../ui/Cosmetics';
 import { formatElapsed } from '../activityText';
 import { openDm } from './Home';
+
+const bannerBg = (key?: string | null, color?: number | null) =>
+  key ? `center / cover no-repeat url(${avatarUrl(key)})` : color != null ? `#${color.toString(16).padStart(6, '0')}` : 'linear-gradient(120deg, color-mix(in srgb, var(--c-accent) 50%, #000), color-mix(in srgb, var(--c-text-link) 40%, #000))';
 
 export function ProfileCard() {
   const { t, i18n } = useTranslation();
@@ -65,16 +68,16 @@ export function ProfileCard() {
   };
 
   return (
-    <div ref={ref} role="dialog" aria-label={p?.displayName ?? p?.username ?? ''} className="anim-pop fixed z-50 w-[300px] overflow-hidden rounded-xl bg-popover shadow-pop" style={pos}>
+    <div ref={ref} role="dialog" aria-label={p?.displayName ?? p?.username ?? ''} className="anim-pop fixed z-50 max-h-[calc(100vh-48px)] w-[340px] overflow-y-auto rounded-xl bg-popover shadow-pop" style={pos}>
       <ProfileEffect id={(liveUser?.style ?? p?.style)?.effect} />
-      <div className="h-[60px] bg-cover bg-center" style={{ backgroundImage: p?.bannerKey ? `url(${avatarUrl(p.bannerKey)})` : undefined, background: p?.bannerKey ? undefined : p?.accentColor != null ? `#${p.accentColor.toString(16).padStart(6, '0')}` : 'linear-gradient(120deg, color-mix(in srgb, var(--c-accent) 50%, #000), color-mix(in srgb, var(--c-text-link) 40%, #000))' }} />
+      <div className="h-[96px]" style={{ background: bannerBg(p?.bannerKey, p?.accentColor) }} />
       <div className="px-4 pb-4">
         <div className="-mt-10 mb-2 w-fit rounded-full border-[6px] border-popover"><Avatar name={p?.displayName ?? p?.username ?? '…'} src={avatarUrl(liveUser?.avatarKey ?? p?.avatarKey)} size={80} status={status} cutout="border-popover" decoration={(liveUser?.style ?? p?.style)?.decoration} /></div>
         {!p ? (
           <div className="h-24 animate-pulse rounded-md bg-surface-raised" />
         ) : (
           <>
-            <h3 className="flex items-center gap-2 font-display text-xl font-bold leading-tight" dir="auto"><StyledName style={liveUser?.style ?? p.style}>{liveUser?.displayName ?? p.displayName ?? p.username}</StyledName><DevBadge flags={p.flags} size="md" /></h3>
+            <h3 className="flex items-center gap-2 font-display text-xl font-bold leading-tight" dir="auto"><StyledName style={liveUser?.style ?? p.style}>{liveUser?.displayName ?? p.displayName ?? p.username}</StyledName><DevBadge flags={p.flags} size="md" /><UserTag tag={(liveUser?.style ?? p.style)?.tag} /></h3>
             <p className="text-sm text-muted">@{p.username}{p.pronouns ? ` · ${p.pronouns}` : ''}</p>
             {(liveAct ?? p.activity) && (
               <div className="mt-3 flex items-center gap-3 rounded-lg bg-bg-deep/60 p-3">
@@ -93,6 +96,7 @@ export function ProfileCard() {
                   <p className="mb-3 mt-1 whitespace-pre-wrap" dir="auto">{p.bio}</p>
                 </>
               )}
+              <ProfileLinks links={(liveUser?.style ?? p.style)?.links} />
               <p className="text-2xs font-bold uppercase tracking-wide text-faint">{t('profile.member')}</p>
               <p className="mt-1">{since}</p>
               {!isMe && (p.mutualGuilds.length > 0 || p.mutualFriends.length > 0) && (

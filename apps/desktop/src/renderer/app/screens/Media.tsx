@@ -12,6 +12,7 @@ import { setPrefs, usePrefs } from '../prefs';
 import { useStore } from '../store';
 import { setUserVolume, startStream, stopWatching, useMedia, watchStream } from '../voice';
 import { UserContextMenu } from './UserMenu';
+import { ErrorBoundary } from '../ErrorBoundary';
 
 interface Source { id: string; name: string; thumbnail: string; icon: string | null }
 
@@ -147,7 +148,7 @@ function StreamView({ track, name, onClose }: { track: MediaStreamTrack; name: s
   }, []);
   return (
     <div ref={box} className="group relative size-full overflow-hidden rounded-lg bg-black"
-      onWheel={(e) => setZ((v) => ({ ...v, s: Math.min(6, Math.max(1, v.s * (e.deltaY < 0 ? 1.15 : 1 / 1.15))) }))}
+      onWheel={(e) => { const dy = e.deltaY; setZ((v) => { const s = Math.min(6, Math.max(1, v.s * (dy < 0 ? 1.15 : 1 / 1.15))); return s === 1 ? { s: 1, x: 0, y: 0 } : { ...v, s }; }); }}
       onMouseDown={(e) => (drag.current = { x: e.clientX - z.x, y: e.clientY - z.y })}
       onMouseMove={(e) => drag.current && z.s > 1 && setZ((v) => ({ ...v, x: e.clientX - drag.current!.x, y: e.clientY - drag.current!.y }))}
       onMouseUp={() => (drag.current = null)}
@@ -236,7 +237,7 @@ export function MediaGrid({ users, guildId }: { users: GridUser[]; guildId?: str
   const [focus, setFocus] = useState<string | null>(null);
   const [vol, setVol] = useState<{ userId: string; x: number; y: number } | null>(null);
   const focused = focus ? tiles[focus]?.screen : undefined;
-  if (focused && focus) return <div className="min-h-0 flex-1 p-4"><StreamView track={focused} name={names[focus] ?? '…'} onClose={() => { if (focus !== me?.id) void stopWatching(focus); setFocus(null); }} /></div>;
+  if (focused && focus) return <div className="min-h-0 flex-1 p-4"><ErrorBoundary area="stream" resetKey={focus}><StreamView track={focused} name={names[focus] ?? '…'} onClose={() => { if (focus !== me?.id) void stopWatching(focus); setFocus(null); }} /></ErrorBoundary></div>;
 
   let cells: Cell[] = [];
   for (const u of users) {

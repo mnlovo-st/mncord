@@ -17,6 +17,8 @@ export interface ProfileStyle {
   effect?: string | null;
   nameStyle?: string | null;
   nameplate?: string | null;
+  tag?: { text: string; color: string } | null;
+  links?: { type: string; handle: string }[];
 }
 /** what someone is playing right now (detected on their PC) */
 export interface Activity {
