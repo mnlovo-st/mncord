@@ -33,7 +33,7 @@ export function VoiceControls({ compact, fullscreen, onFullscreen }: { compact?:
       <Group>
         <Ctl label={v.camera ? t('live.cameraOff') : t('live.camera')} active={v.camera} onClick={() => void toggleCamera()}>{v.camera ? <Video className="size-5" /> : <VideoOff className="size-5" />}</Ctl>
         <Ctl label={v.streaming ? t('live.stop') : t('live.goLive')} active={v.streaming} onClick={() => (v.streaming ? void stopStream() : setPicker(true))}>{v.streaming ? <MonitorX className="size-5" /> : <MonitorUp className="size-5" />}</Ctl>
-        <Ctl label={`${t('voice.noise')}: ${t(`settings.sup.${v.suppression}`)}`} accent={v.suppression !== 'off'} onClick={() => void setSuppression(v.suppression === 'off' ? 'rnnoise' : 'off')}><Sparkles className="size-5" /></Ctl>
+        <Ctl label={`${t('voice.noise')}: ${t(`settings.sup.${v.suppression}`)}`} accent={v.suppression !== 'off'} onClick={() => void setSuppression(v.suppression === 'off' ? 'rnnoise' : 'off')}><NoiseIcon on={v.suppression !== 'off'} /></Ctl>
         <MoreBtn label={t('voice.more')} onClick={(el) => toggleMenu('more', el)} />
       </Group>
       <Tooltip content={t('voice.leave')}>
@@ -54,6 +54,16 @@ export function VoiceControls({ compact, fullscreen, onFullscreen }: { compact?:
         </Popover>
       )}
     </div>
+  );
+}
+
+/** sparkles = noise suppression on; crossed out = off */
+export function NoiseIcon({ on, className = 'size-5' }: { on: boolean; className?: string }) {
+  return (
+    <span className="relative grid place-items-center">
+      <Sparkles className={className} />
+      {!on && <span aria-hidden className="absolute h-[2px] w-[130%] rotate-45 rounded-full bg-current shadow-[0_0_0_1.5px_var(--c-surface)]" />}
+    </span>
   );
 }
 
@@ -91,7 +101,7 @@ function Ctl({ label, active, danger, accent, onClick, children }: { label: stri
       <button type="button" aria-label={label} aria-pressed={active || danger} onClick={onClick}
         className={cn('grid size-11 place-items-center rounded-lg transition-colors active:scale-95',
           danger ? 'text-danger-text hover:bg-surface-hover' : active ? 'bg-text text-bg' : 'text-text hover:bg-surface-hover',
-          accent && !active && 'text-accent-text')}>
+          accent && !active && 'bg-accent text-on-accent shadow-[0_0_12px_color-mix(in_srgb,var(--c-accent)_55%,transparent)] hover:bg-accent hover:brightness-110')}>
         {children}
       </button>
     </Tooltip>

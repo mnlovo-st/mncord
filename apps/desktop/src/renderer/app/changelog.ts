@@ -3,6 +3,12 @@ export interface Release { version: string; date: string; en: string[]; ar: stri
 
 export const CHANGELOG: Release[] = [
   {
+    version: '1.2.4',
+    date: '2026-11-28',
+    en: ['The noise suppression button now clearly shows when it is on (lit blue) or off (crossed out)'],
+    ar: ['زر عزل الضوضاء صار واضح: أزرق مضيء لما يكون شغال، وعليه خط لما يكون طافي'],
+  },
+  {
     version: '1.2.3',
     date: '2026-11-28',
     en: ['Fixed: tooltips and menus now appear exactly next to what you point at', 'Join a server by typing its name (owners can switch this off in Server Settings)'],

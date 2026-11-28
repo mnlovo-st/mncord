@@ -104,7 +104,7 @@ export function VoiceConnectedPanel({ channel, labels, onDisconnect, onNoise, on
           <p className={cn('text-sm font-semibold', tone)}>{labels.connected}</p>
           <p className="truncate text-xs text-muted hover:text-text hover:underline">{channel}</p>
         </button>
-        <IconToggle label={labels.noise} onClick={onNoise} active={noiseOn}><Sparkles className={cn('size-[18px]', noiseOn ? 'text-accent-text' : 'text-faint')} /></IconToggle>
+        <IconToggle label={labels.noise} onClick={onNoise} active={noiseOn} className={noiseOn ? 'bg-accent text-on-accent hover:bg-accent hover:text-on-accent hover:brightness-110' : ''}><span className="relative grid place-items-center"><Sparkles className="size-[18px]" />{!noiseOn && <span aria-hidden className="absolute h-[2px] w-[130%] rotate-45 rounded-full bg-current" />}</span></IconToggle>
         <IconToggle label={labels.disconnect} onClick={onDisconnect}><PhoneOff className="size-5" /></IconToggle>
       </div>
       <div className="mt-1.5 grid grid-cols-2 gap-2">
