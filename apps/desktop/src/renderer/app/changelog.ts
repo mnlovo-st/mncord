@@ -3,6 +3,28 @@ export interface Release { version: string; date: string; en: string[]; ar: stri
 
 export const CHANGELOG: Release[] = [
   {
+    version: '1.2.8',
+    date: '2026-11-29',
+    en: [
+      'Nobody hears themselves in your stream any more: the stream sound leaves out mncord itself',
+      'Stream sound is no longer run through noise suppression (that is only for your mic)',
+      'Change quality, sound or what you share while live, from the share button',
+      'Watching a stream shows everyone in the call underneath; right-click for stream volume, mute stream, fullscreen and pop out',
+      'Volume up to 1000%, with the stream volume separate from the person’s voice',
+      'No more random kicks: a short connection drop or a server restart no longer throws you out of the room',
+      'Drag the edges of the channel list and member list to resize them',
+    ],
+    ar: [
+      'ما عاد أحد يسمع نفسه في شيرك: صوت الشير ما ياخذ صوت mncord نفسه',
+      'صوت الشير ما يمر على عزل الضوضاء (العزل للمايك بس)',
+      'غيّر الجودة أو الصوت أو اللي تشاركه وأنت فاتح الشير، من زر الشير',
+      'وأنت تشوف شير، تشوف ربعك تحت؛ وكليك يمين: صوت الشير، كتم الشير، ملء الشاشة ونافذة منبثقة',
+      'رفع الصوت لين 1000%، وصوت الشير منفصل عن صوت الشخص',
+      'ما عاد يطردكم من الروم فجأة: انقطاع بسيط أو إعادة تشغيل السيرفر ما يطلعك',
+      'اسحب حواف قائمة الرومات وقائمة الأعضاء عشان تكبّرها أو تصغّرها',
+    ],
+  },
+  {
     version: '1.2.7',
     date: '2026-11-28',
     en: ['Redesigned avatar decorations: crown, wings, halo, horns, ears, flowers, flames, stars and hearts are now detailed vector art'],

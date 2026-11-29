@@ -211,6 +211,21 @@ export class RtcEngine {
     }
   }
 
+  /** change bitrate / frame rate of something we already send (no renegotiation) */
+  async setSendLimits(source: MediaSource, opts: { maxBitrate?: number; maxFramerate?: number; degradation?: RTCDegradationPreference }) {
+    const tr = this.local.get(source);
+    if (!tr) return;
+    const p = tr.sender.getParameters();
+    if (!p.encodings?.length) p.encodings = [{}];
+    if (opts.maxBitrate) p.encodings[0]!.maxBitrate = opts.maxBitrate;
+    if (opts.maxFramerate) p.encodings[0]!.maxFramerate = opts.maxFramerate;
+    if (opts.degradation) (p as RTCRtpSendParameters & { degradationPreference?: string }).degradationPreference = opts.degradation;
+    await tr.sender.setParameters(p).catch(() => {});
+  }
+  async localTrack(source: MediaSource) {
+    return this.local.get(source)?.sender.track ?? null;
+  }
+
   /** swap the track we send (new mic device / settings) without renegotiating: listeners never lose us */
   async replaceTrack(source: MediaSource, track: MediaStreamTrack) {
     const tr = this.local.get(source);

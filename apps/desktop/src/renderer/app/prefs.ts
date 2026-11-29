@@ -15,7 +15,13 @@ export interface Prefs {
   inputMode: 'vad' | 'ptt';
   ptt: { kind: 'key'; code: string } | { kind: 'mouse'; button: number } | null;
   pttReleaseMs: number;
-  userVolumes: Record<string, number>; // userId → 0..4 (400%)
+  userVolumes: Record<string, number>; // userId → 0..10 (1000%)
+  /** the sound of each person's stream, separate from their voice */
+  streamVolumes: Record<string, number>;
+  streamMutes: Record<string, boolean>;
+  /** panel widths (drag the edges) */
+  sidebarW: number;
+  membersW: number;
   /** people you muted for yourself only */
   localMutes: Record<string, boolean>;
   mic: Partial<Omit<MicSettings, 'suppression'>>;
@@ -56,7 +62,7 @@ export interface Prefs {
 const DEFAULTS: Prefs = {
   v: 2,
   theme: 'midnight', density: 'cozy', fontScale: 100, reducedMotion: false, inputDeviceId: 'default', outputDeviceId: 'default', suppression: 'rnnoise',
-  inputMode: 'vad', ptt: { kind: 'key', code: 'Backquote' }, pttReleaseMs: 200, userVolumes: {}, localMutes: {}, mic: {},
+  inputMode: 'vad', ptt: { kind: 'key', code: 'Backquote' }, pttReleaseMs: 200, userVolumes: {}, streamVolumes: {}, streamMutes: {}, sidebarW: 240, membersW: 240, localMutes: {}, mic: {},
   streamRes: 1080, streamFps: 30, streamMode: 'custom', streamAudio: true,
   echoCancellation: true, rawMic: false, autoGain: false, outputVolume: 100, soundVolume: 70, mutedSounds: [], closeToTray: true, notifications: true,
   shareActivity: true, customGames: {}, hiddenGames: [], hideMutedChannels: false, collapsed: {}, showNonVideo: true, showOwnCamera: true, seenVersion: '', hideRail: false, hideSidebar: false, hideMembers: false,

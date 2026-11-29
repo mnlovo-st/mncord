@@ -39,6 +39,7 @@ export const EN_EXTRA: Dict = {
     },
   },
   um: {
+    streamVolume: 'Stream volume', muteStream: 'Mute stream',
     profile: 'Profile', message: 'Message', editProfile: 'Edit profile', localMute: 'Mute', serverMute: 'Server mute', serverDeafen: 'Server deafen',
     moveTo: 'Move to', disconnect: 'Disconnect', copyId: 'Copy user ID', copied: 'Copied!', showNonVideo: 'Show non-video participants', showOwnCamera: 'Show my own camera',
   },
@@ -51,6 +52,7 @@ export const EN_EXTRA: Dict = {
   live: {
     apps: 'Applications', entireScreen: 'Entire screen', shareScreen: 'Share screen', noSources: 'Nothing to share here yet.', streamMode: 'Stream mode',
     mode: { gaming: 'Gaming', gamingSub: 'Smoother video (1440p, 60 fps)', screenshare: 'Screenshare', screenshareSub: 'Clearer text (1080p, 15 fps)', custom: 'Custom' },
+    streamSettings: 'Stream settings', liveHint: 'change quality, sound or what you share without stopping', sharing: 'Sharing now', switchTo: 'Share this instead', stopWatching: 'Stop watching',
     resolution: 'Screen resolution', frameRate: 'Frame rate', muteAudio: 'Mute stream audio', audioMuted: 'audio muted', popOut: 'Pop out',
   },
   sounds: {
@@ -122,6 +124,7 @@ export const AR_EXTRA: Dict = {
     },
   },
   um: {
+    streamVolume: 'صوت الشير', muteStream: 'كتم صوت الشير',
     profile: 'الملف الشخصي', message: 'مراسلة', editProfile: 'تعديل الملف', localMute: 'كتم', serverMute: 'كتم من السيرفر', serverDeafen: 'تطريش من السيرفر',
     moveTo: 'نقل إلى', disconnect: 'فصل من الروم', copyId: 'نسخ معرّف المستخدم', copied: 'تم النسخ!', showNonVideo: 'إظهار اللي بدون كاميرا', showOwnCamera: 'إظهار كاميرتي',
   },
@@ -134,6 +137,7 @@ export const AR_EXTRA: Dict = {
   live: {
     apps: 'التطبيقات', entireScreen: 'الشاشة كاملة', shareScreen: 'مشاركة الشاشة', noSources: 'ما في شي للمشاركة هنا.', streamMode: 'وضع البث',
     mode: { gaming: 'ألعاب', gamingSub: 'فيديو أنعم (1440p، 60 فريم)', screenshare: 'مشاركة شاشة', screenshareSub: 'نص أوضح (1080p، 15 فريم)', custom: 'مخصص' },
+    streamSettings: 'إعدادات البث', liveHint: 'غيّر الجودة أو الصوت أو اللي تشاركه بدون ما توقف البث', sharing: 'تشاركه الحين', switchTo: 'شارك هذا بداله', stopWatching: 'إيقاف المشاهدة',
     resolution: 'دقة الشاشة', frameRate: 'الفريمات', muteAudio: 'كتم صوت البث', audioMuted: 'الصوت مكتوم', popOut: 'نافذة منبثقة',
   },
   sounds: {

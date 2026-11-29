@@ -123,6 +123,12 @@ function handle(f: Extract<ServerFrame, { op: 'dispatch' }>) {
       rememberUsers([f.d.user, ...(f.d.relationships ?? []).map((r) => r.user), ...(f.d.privateChannels ?? []).flatMap((p) => p.recipients)]);
       void import('./notify').then((n) => n.loadNotificationSettings());
       void import('./activity').then((m) => m.resendActivity());
+      // reconnected while in a call: if the server no longer has us in it, rejoin without a sound
+      void import('./voice').then((v) => {
+        const vc = v.useVoice.getState();
+        if (!vc.channelId || vc.status === 'connecting') return;
+        if (!f.d.voiceStates.some((s) => s.userId === f.d.user.id && s.channelId === vc.channelId)) void v.rejoinSilently();
+      });
       break;
     }
     case 'GUILD_CREATE':

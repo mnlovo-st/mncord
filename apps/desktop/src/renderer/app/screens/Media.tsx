@@ -10,8 +10,10 @@ import { cn } from '../../ui/cn';
 import { avatarUrl } from '../api';
 import { setPrefs, usePrefs } from '../prefs';
 import { useStore } from '../store';
-import { setUserVolume, startStream, stopWatching, useMedia, watchStream } from '../voice';
+import { currentStreamSource, setUserVolume, startStream, stopStream, stopWatching, switchStreamSource, useMedia, useVoice, watchStream } from '../voice';
 import { UserContextMenu } from './UserMenu';
+import { MenuItem } from '../../ui/ContextMenu';
+import { useTranslation as useT } from 'react-i18next';
 import { ErrorBoundary } from '../ErrorBoundary';
 
 interface Source { id: string; name: string; thumbnail: string; icon: string | null }
@@ -41,10 +43,11 @@ export function GoLivePicker({ onClose }: { onClose: () => void }) {
     };
   }, []);
   const shown = sources.filter((s) => s.id.startsWith(tab));
+  const live = useVoice((v) => v.streaming);
   const go = async (id: string) => {
     setBusy(id);
     try {
-      await startStream(id);
+      await (live ? switchStreamSource(id) : startStream(id));
       onClose();
     } finally {
       setBusy(null);
@@ -52,7 +55,13 @@ export function GoLivePicker({ onClose }: { onClose: () => void }) {
   };
   const setMode = (m: Mode) => setPrefs(m === 'custom' ? { streamMode: m } : { streamMode: m, streamRes: MODES[m].res, streamFps: MODES[m].fps });
   return (
-    <Modal open onOpenChange={(o) => !o && onClose()} title={t('live.goLive')} closeLabel={t('common.close')} size="lg">
+    <Modal open onOpenChange={(o) => !o && onClose()} title={live ? t('live.streamSettings') : t('live.goLive')} closeLabel={t('common.close')} size="lg">
+      {live && (
+        <div className="mb-3 flex items-center justify-between gap-3 rounded-lg border border-danger/40 bg-danger/10 p-3">
+          <p className="text-sm"><b className="text-danger-text">● {t('live.live')}</b> · {t('live.liveHint')}</p>
+          <button type="button" onClick={() => { void stopStream(); onClose(); }} className="h-8 shrink-0 rounded-md bg-danger-solid px-3 text-sm font-semibold text-on-danger hover:brightness-110">{t('live.stop')}</button>
+        </div>
+      )}
       <div className="mb-4 grid grid-cols-2 gap-1 rounded-md bg-bg-deep p-1" role="tablist">
         {(['window', 'screen'] as const).map((x) => (
           <button key={x} type="button" role="tab" aria-selected={tab === x} onClick={() => setTab(x)}
@@ -70,7 +79,7 @@ export function GoLivePicker({ onClose }: { onClose: () => void }) {
               className="relative overflow-hidden rounded-md border-2 border-transparent bg-black transition hover:border-accent focus-visible:border-accent">
               <img src={s.thumbnail} alt="" className="aspect-video w-full object-contain" />
               <span className="absolute inset-0 grid place-items-center bg-black/0 opacity-0 transition group-hover:bg-black/30 group-hover:opacity-100">
-                <span className="rounded-md bg-white px-4 py-2 text-sm font-semibold text-black shadow-pop">{busy === s.id ? '…' : t('live.shareScreen')}</span>
+                <span className="rounded-md bg-white px-4 py-2 text-sm font-semibold text-black shadow-pop">{busy === s.id ? '…' : live ? (currentStreamSource() === s.id ? t('live.sharing') : t('live.switchTo')) : t('live.shareScreen')}</span>
               </span>
             </button>
             <span className="flex items-center gap-2 truncate text-sm">{s.icon && <img src={s.icon} alt="" className="size-4" />}<span className="truncate" dir="auto">{s.name}</span></span>
@@ -147,7 +156,7 @@ function StreamView({ track, name, onClose }: { track: MediaStreamTrack; name: s
     return () => document.removeEventListener('fullscreenchange', on);
   }, []);
   return (
-    <div ref={box} className="group relative size-full overflow-hidden rounded-lg bg-black"
+    <div ref={box} id="mncord-stream" className="group relative size-full overflow-hidden rounded-lg bg-black"
       onWheel={(e) => { const dy = e.deltaY; setZ((v) => { const s = Math.min(6, Math.max(1, v.s * (dy < 0 ? 1.15 : 1 / 1.15))); return s === 1 ? { s: 1, x: 0, y: 0 } : { ...v, s }; }); }}
       onMouseDown={(e) => (drag.current = { x: e.clientX - z.x, y: e.clientY - z.y })}
       onMouseMove={(e) => drag.current && z.s > 1 && setZ((v) => ({ ...v, x: e.clientX - drag.current!.x, y: e.clientY - drag.current!.y }))}
@@ -188,7 +197,7 @@ export function VolumePopover({ userId, x, y, onClose }: { userId: string; x: nu
   }, [onClose]);
   return (
     <div ref={ref} role="dialog" aria-label={t('live.volume')} className="anim-pop fixed z-50 w-64 rounded-md bg-popover p-3 shadow-pop" style={{ left: Math.min(x, innerWidth - 272), top: Math.min(y, innerHeight - 100) }}>
-      <Slider label={t('live.volume')} value={Math.round(vol * 100)} min={0} max={400} step={5} format={(v) => `${v}%`} onValueChange={(v) => setUserVolume(userId, v / 100)} />
+      <Slider label={t('live.volume')} value={Math.round(vol * 100)} min={0} max={1000} step={5} format={(v) => `${v}%`} onValueChange={(v) => setUserVolume(userId, v / 100)} />
     </div>
   );
 }
@@ -226,6 +235,7 @@ type GridUser = { userId: string; selfMute: boolean; selfDeaf?: boolean; serverM
 
 /** Voice/call grid: avatars, cameras and screen shares. Click a stream to focus it; right-click anyone. */
 export function MediaGrid({ users, guildId }: { users: GridUser[]; guildId?: string | null }) {
+  const { t } = useT();
   const tiles = useMedia((s) => s.tiles);
   const available = useMedia((s) => s.available);
   const names = useStore((s) => s.names);
@@ -237,7 +247,37 @@ export function MediaGrid({ users, guildId }: { users: GridUser[]; guildId?: str
   const [focus, setFocus] = useState<string | null>(null);
   const [vol, setVol] = useState<{ userId: string; x: number; y: number } | null>(null);
   const focused = focus ? tiles[focus]?.screen : undefined;
-  if (focused && focus) return <div className="min-h-0 flex-1 p-4"><ErrorBoundary area="stream" resetKey={focus}><StreamView track={focused} name={names[focus] ?? '…'} onClose={() => { if (focus !== me?.id) void stopWatching(focus); setFocus(null); }} /></ErrorBoundary></div>;
+  if (focused && focus) {
+    const close = () => { if (focus !== me?.id) void stopWatching(focus); setFocus(null); };
+    return (
+      <div className="flex min-h-0 flex-1 flex-col gap-2 px-4 pb-2 pt-3">
+        <ErrorBoundary area="stream" resetKey={focus}>
+          <UserContextMenu userId={focus} guildId={guildId} stream={focus !== me?.id} extra={<><MenuItem onSelect={() => document.getElementById('mncord-stream')?.requestFullscreen()}>{t('live.fullscreen')}</MenuItem><MenuItem onSelect={() => void (document.querySelector('#mncord-stream video') as HTMLVideoElement | null)?.requestPictureInPicture().catch(() => {})}>{t('live.popOut')}</MenuItem><MenuItem danger onSelect={close}>{t('live.stopWatching')}</MenuItem></>}>
+            <div className="min-h-0 flex-1"><StreamView track={focused} name={names[focus] ?? '…'} onClose={close} /></div>
+          </UserContextMenu>
+        </ErrorBoundary>
+        {/* everyone in the call, small, under the stream */}
+        <div className="flex h-[92px] shrink-0 justify-center gap-2 overflow-x-auto">
+          {users.map((u) => {
+            const person = people[u.userId];
+            const color = tileColor(u.userId, (person as { accentColor?: number | null } | undefined)?.accentColor);
+            const live = !!tiles[u.userId]?.screen || available[u.userId]?.includes('screen');
+            return (
+              <UserContextMenu key={u.userId} userId={u.userId} guildId={guildId}>
+                <button type="button" onClick={() => live && u.userId !== focus && (tiles[u.userId]?.screen ? setFocus(u.userId) : void watchStream(u.userId).then(() => setFocus(u.userId)))}
+                  className={cn('relative grid w-[164px] shrink-0 place-items-center overflow-hidden rounded-lg transition-shadow', speaking[u.userId] && 'shadow-[inset_0_0_0_2px_var(--c-online)]', u.userId === focus && 'ring-2 ring-accent')}
+                  style={{ background: `linear-gradient(180deg, ${color}, color-mix(in srgb, ${color} 55%, #000))` }}>
+                  <Avatar name={names[u.userId] ?? '…'} src={avatarUrl(person?.avatarKey)} size={44} speaking={!!speaking[u.userId]} decoration={person?.style?.decoration} />
+                  <span className="absolute bottom-1 start-1.5 flex max-w-[90%] items-center gap-1 truncate rounded bg-black/60 px-1.5 text-xs font-semibold text-white">{live && <Tag tone="live">{t('live.live')}</Tag>}<span className="truncate">{names[u.userId] ?? '…'}</span></span>
+                  {(u.selfMute || u.serverMute) && <MicOff className="absolute end-1.5 top-1.5 size-3.5 text-white/90" />}
+                </button>
+              </UserContextMenu>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
 
   let cells: Cell[] = [];
   for (const u of users) {
@@ -275,7 +315,7 @@ function TileGrid({ cells, render, extra, guildId, onFocus, onVolume }: { cells:
       {cells.map((c) => {
         const { self, name, person, isSpeaking, muted, deaf, color } = render(c);
         return (
-          <UserContextMenu key={c.key} userId={c.userId} guildId={guildId}>
+          <UserContextMenu key={c.key} userId={c.userId} guildId={guildId} stream={(c.kind === 'screen' || c.kind === 'offer') && !self}>
             <div
               style={{ width: tileW, background: c.kind === 'avatar' || c.kind === 'offer' ? `linear-gradient(180deg, ${color} 0%, color-mix(in srgb, ${color} 55%, #000) 100%)` : '#000' }}
               className={cn('group relative grid aspect-video shrink-0 place-items-center overflow-hidden rounded-lg transition-shadow duration-150', isSpeaking && 'shadow-[0_0_0_2px_var(--c-online),inset_0_0_0_2px_var(--c-online)]')}

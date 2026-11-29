@@ -24,6 +24,8 @@ export interface Env {
   RATE_LIMIT_SCALE?: string;
   /** "1": new accounts need a verified email and the owner's approval */
   ACCOUNT_GATE?: string;
+  /** how long a dropped connection keeps its voice seat (ms) */
+  VOICE_GRACE_MS?: string;
   /** owner's email (approves new accounts); unset = the first account */
   OWNER_EMAIL?: string;
 }
@@ -57,6 +59,9 @@ export const config = {
   },
   get storageCapBytes() {
     return Number(current?.STORAGE_CAP_GB ?? 9) * 1024 ** 3;
+  },
+  get voiceGraceMs() {
+    return Math.max(0, Number(current?.VOICE_GRACE_MS ?? 20_000));
   },
   get rateLimitScale() {
     return this.isProd ? 1 : Math.max(1, Number(current?.RATE_LIMIT_SCALE ?? 1));

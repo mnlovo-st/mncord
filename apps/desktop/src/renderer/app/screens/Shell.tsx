@@ -19,7 +19,7 @@ import { errorText } from '../i18n';
 import { isMuted, setNotification, useNotif } from '../notify';
 import { setPrefs, usePrefs } from '../prefs';
 import { firstTextChannel, isUnread, mentionsIn, openProfile, rememberUsers, set, useStore } from '../store';
-import { joinVoice, leaveVoice, setDeafened, setMuted, setSuppression, stopStream, toggleCamera, usePing, useVoice } from '../voice';
+import { joinVoice, leaveVoice, setDeafened, setMuted, setSuppression, toggleCamera, usePing, useVoice } from '../voice';
 import { MicMenu, OutputMenu } from './AudioMenus';
 import { ChannelSettings, CreateChannelModal, ServerMenu } from './ChannelModals';
 import { ChatView } from './Chat';
@@ -57,6 +57,7 @@ export function Shell() {
   useNotif((s) => s.list); // re-render when mute settings change
   const readStates = useStore((s) => s.readStates);
   const layout = { rail: !usePrefs((p) => p.hideRail), sidebar: !usePrefs((p) => p.hideSidebar), members: !usePrefs((p) => p.hideMembers) };
+  const sidebarW = usePrefs((p) => p.sidebarW);
   const selectedChannelKey = useStore((s) => (s.selectedGuild ? s.selectedChannel[s.selectedGuild] : s.selectedPrivate) ?? '');
 
   useEffect(() => {
@@ -129,7 +130,8 @@ export function Shell() {
           <GuildIcon name={t('rail.join')} tone="action" onClick={() => setModal('join')}><LogIn className="size-5 rtl:-scale-x-100" /></GuildIcon>
         </nav>
 
-        <aside style={layout.sidebar ? undefined : { display: 'none' }} className="flex w-60 shrink-0 flex-col bg-surface">
+        <aside style={layout.sidebar ? { width: sidebarW } : { display: 'none' }} className="relative flex shrink-0 flex-col bg-surface">
+          <Resizer side="end" onDrag={(dx) => setPrefs({ sidebarW: Math.min(380, Math.max(190, usePrefs.getState().sidebarW + dx)) })} />
           <ErrorBoundary area="sidebar" resetKey={selectedGuild}>
             {guild ? <GuildSidebar key={guild.id} guild={guild} onInvite={() => setModal('invite')} /> : <HomeSidebar />}
           </ErrorBoundary>
@@ -354,7 +356,7 @@ function BottomPanels({ onSettings }: { onSettings: () => void }) {
           streaming={v.streaming}
           noiseOn={v.suppression !== 'off'}
           onCamera={() => void toggleCamera()}
-          onScreen={() => (v.streaming ? void stopStream() : setPicker(true))}
+          onScreen={() => setPicker(true)}
           onNoise={() => void setSuppression(v.suppression === 'off' ? 'rnnoise' : 'off')}
         />
       )}
@@ -427,6 +429,7 @@ function MemberList({ guild }: { guild: Guild }) {
   const presence = useStore((s) => s.presence);
   const me = useStore((s) => s.me);
   const memberCount = guild.memberCount;
+  const membersW = usePrefs((p) => p.membersW);
   useEffect(() => {
     let live = true;
     setMembers(null);
@@ -456,7 +459,8 @@ function MemberList({ guild }: { guild: Guild }) {
   const online = members.filter(isOnline);
   const offline = members.filter((m) => !isOnline(m));
   return (
-    <aside aria-label={t('guild.members')} className="hidden w-60 shrink-0 overflow-y-auto overflow-x-hidden bg-surface px-2 py-4 [scrollbar-gutter:stable] lg:block">
+    <aside aria-label={t('guild.members')} style={{ width: membersW }} className="relative hidden shrink-0 overflow-y-auto overflow-x-hidden bg-surface px-2 py-4 [scrollbar-gutter:stable] lg:block">
+      <Resizer side="start" onDrag={(dx) => setPrefs({ membersW: Math.min(380, Math.max(200, usePrefs.getState().membersW - dx)) })} />
       <h3 className="px-2 text-2xs font-bold uppercase tracking-wide text-faint">{t('guild.online')} — {online.length}</h3>
       <ul className="mb-4 mt-1 flex flex-col gap-0.5">{online.map((m) => <MemberRow key={m.userId} m={m} on guild={guild} />)}</ul>
       {offline.length > 0 && (
@@ -478,4 +482,32 @@ function markGuildRead(g: Guild) {
     set((s) => ({ readStates: { ...s.readStates, [c.id]: { channelId: c.id, lastReadMessageId: c.lastMessageId, mentionCount: 0 } } }));
     void api('POST', `/channels/${c.id}/ack`, { messageId: c.lastMessageId }).catch(() => {});
   }
+}
+
+/** drag handle on a panel edge (double-click resets the width) */
+function Resizer({ side, onDrag }: { side: 'start' | 'end'; onDrag: (dx: number) => void }) {
+  return (
+    <div
+      role="separator"
+      aria-orientation="vertical"
+      onDoubleClick={() => setPrefs(side === 'end' ? { sidebarW: 240 } : { membersW: 240 })}
+      onPointerDown={(e) => {
+        e.preventDefault();
+        let last = e.clientX;
+        const move = (ev: PointerEvent) => {
+          onDrag(ev.clientX - last);
+          last = ev.clientX;
+        };
+        const up = () => {
+          removeEventListener('pointermove', move);
+          removeEventListener('pointerup', up);
+          document.body.style.cursor = '';
+        };
+        document.body.style.cursor = 'col-resize';
+        addEventListener('pointermove', move);
+        addEventListener('pointerup', up);
+      }}
+      className={`absolute inset-y-0 z-20 w-1.5 cursor-col-resize transition-colors hover:bg-accent/60 ${side === 'end' ? '-end-0.5' : '-start-0.5'}`}
+    />
+  );
 }

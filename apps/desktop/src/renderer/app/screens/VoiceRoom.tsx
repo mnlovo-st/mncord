@@ -9,7 +9,7 @@ import { cn } from '../../ui/cn';
 import { errorText } from '../i18n';
 import { setPrefs, usePrefs } from '../prefs';
 import { useStore } from '../store';
-import { joinVoice, leaveVoice, setDeafened, setMuted, setSuppression, stopStream, toggleCamera, useVoice } from '../voice';
+import { joinVoice, leaveVoice, setDeafened, setMuted, setSuppression, toggleCamera, useVoice } from '../voice';
 import { MicMenu, OutputMenu, Popover } from './AudioMenus';
 import { GoLivePicker, MediaGrid } from './Media';
 
@@ -32,7 +32,7 @@ export function VoiceControls({ compact, fullscreen, onFullscreen }: { compact?:
       </Group>
       <Group>
         <Ctl label={v.camera ? t('live.cameraOff') : t('live.camera')} active={v.camera} onClick={() => void toggleCamera()}>{v.camera ? <Video className="size-5" /> : <VideoOff className="size-5" />}</Ctl>
-        <Ctl label={v.streaming ? t('live.stop') : t('live.goLive')} active={v.streaming} onClick={() => (v.streaming ? void stopStream() : setPicker(true))}>{v.streaming ? <MonitorX className="size-5" /> : <MonitorUp className="size-5" />}</Ctl>
+        <Ctl label={v.streaming ? t('live.stop') : t('live.goLive')} active={v.streaming} onClick={() => setPicker(true)}>{v.streaming ? <MonitorX className="size-5" /> : <MonitorUp className="size-5" />}</Ctl>
         <Ctl label={`${t('voice.noise')}: ${t(`settings.sup.${v.suppression}`)}`} accent={v.suppression !== 'off'} onClick={() => void setSuppression(v.suppression === 'off' ? 'rnnoise' : 'off')}><NoiseIcon on={v.suppression !== 'off'} /></Ctl>
         <MoreBtn label={t('voice.more')} onClick={(el) => toggleMenu('more', el)} />
       </Group>

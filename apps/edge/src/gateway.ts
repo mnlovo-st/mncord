@@ -33,6 +33,7 @@ import {
   type MessageRow,
 } from './repo.ts';
 import { sessionActive } from './routes/auth.ts';
+import { config } from './config.ts';
 import { accountState, gateOn } from './gate.ts';
 
 const Frame = z.discriminatedUnion('op', [
@@ -74,6 +75,8 @@ export class Hub {
   private guildMembers = new Map<string, Set<string>>(); // guild → online member ids
   private voice = new Map<string, VoiceState>(); // userId → state
   private calls = new Map<string, Call & { timer: ReturnType<typeof setTimeout> }>(); // channelId → ringing call
+  /** connection dropped: keep their voice seat + presence for a short grace (network blip, sleep, server restart) */
+  private pendingDrop = new Map<string, ReturnType<typeof setTimeout>>();
   private sweep: ReturnType<typeof setTimeout>;
   /** set by the voice routes: release someone's media when they leave voice */
   onVoiceLeave?: (userId: string, channelId: string) => void;
@@ -184,8 +187,14 @@ export class Hub {
     c.userId = userId;
     c.sessionId = claims.sid;
     c.lastBeat = Date.now();
+    // back within the grace period: keep everything (voice seat, presence) as it was
+    const back = this.pendingDrop.get(userId);
+    if (back) {
+      clearTimeout(back);
+      this.pendingDrop.delete(userId);
+    }
     let set = this.byUser.get(userId);
-    const firstConn = !set;
+    const firstConn = !set && !back;
     if (!set) this.byUser.set(userId, (set = new Set()));
     set.add(c);
     const visible: Status = user.status === 'invisible' ? 'offline' : user.status;
@@ -264,6 +273,21 @@ export class Hub {
     set?.delete(c);
     if (set && set.size === 0) {
       this.byUser.delete(userId);
+      const grace = config.voiceGraceMs;
+      if (grace > 0) {
+        clearTimeout(this.pendingDrop.get(userId));
+        this.pendingDrop.set(userId, setTimeout(() => void this.finalizeDrop(userId).catch(() => {}), grace));
+        return;
+      }
+      await this.finalizeDrop(userId);
+    }
+  }
+
+  /** they really are gone (no reconnect within the grace): leave voice, go offline */
+  private async finalizeDrop(userId: string) {
+    this.pendingDrop.delete(userId);
+    if (this.byUser.has(userId)) return; // came back in time
+    {
       await this.leaveVoice(userId);
       await this.broadcastPresence(userId, 'offline');
       this.status.delete(userId);

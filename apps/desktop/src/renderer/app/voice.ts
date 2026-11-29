@@ -102,7 +102,8 @@ function playRemote(key: string, userId: string, track: MediaStreamTrack) {
   const meter = ctx.createAnalyser();
   meter.fftSize = 512;
   src.connect(meter);
-  src.connect(gain).connect(master ?? ctx.destination);
+  // stream sound goes straight out (music/game audio stays untouched); voices go through the leveller
+  src.connect(gain).connect(key.endsWith(':screen_audio') ? (outGain ?? ctx.destination) : (master ?? ctx.destination));
   remoteAudio.set(key, { el, src, gain, meter, userId });
   applyUserVolume(userId);
 }
@@ -116,8 +117,10 @@ function stopRemote(key: string) {
 }
 function applyUserVolume(userId: string) {
   const p = usePrefs.getState();
-  const vol = getV().deafened || getV().serverDeafened || p.localMutes[userId] ? 0 : (p.userVolumes[userId] ?? 1);
-  for (const r of remoteAudio.values()) if (r.userId === userId) r.gain.gain.setTargetAtTime(vol, audioCtx().currentTime, 0.02);
+  const deaf = getV().deafened || getV().serverDeafened;
+  const voice = deaf || p.localMutes[userId] ? 0 : (p.userVolumes[userId] ?? 1);
+  const stream = deaf || p.streamMutes[userId] ? 0 : (p.streamVolumes[userId] ?? 1);
+  for (const [key, r] of remoteAudio) if (r.userId === userId) r.gain.gain.setTargetAtTime(key.endsWith(':screen_audio') ? stream : voice, audioCtx().currentTime, 0.02);
 }
 export function setLocalMute(userId: string, muted: boolean) {
   const m = { ...usePrefs.getState().localMutes };
@@ -127,7 +130,19 @@ export function setLocalMute(userId: string, muted: boolean) {
   applyUserVolume(userId);
 }
 export function setUserVolume(userId: string, vol: number) {
-  setPrefs({ userVolumes: { ...usePrefs.getState().userVolumes, [userId]: Math.max(0, Math.min(4, vol)) } });
+  setPrefs({ userVolumes: { ...usePrefs.getState().userVolumes, [userId]: Math.max(0, Math.min(10, vol)) } });
+  applyUserVolume(userId);
+}
+/** the sound of someone's stream, separate from their voice (0..1000 %) */
+export function setStreamVolume(userId: string, vol: number) {
+  setPrefs({ streamVolumes: { ...usePrefs.getState().streamVolumes, [userId]: Math.max(0, Math.min(10, vol)) } });
+  applyUserVolume(userId);
+}
+export function setStreamMute(userId: string, muted: boolean) {
+  const m = { ...usePrefs.getState().streamMutes };
+  if (muted) m[userId] = true;
+  else delete m[userId];
+  setPrefs({ streamMutes: m });
   applyUserVolume(userId);
 }
 const rms = (a: AnalyserNode) => {
@@ -141,7 +156,7 @@ function startSpeakingMeter() {
   if (speakTimer) clearInterval(speakTimer);
   speakTimer = setInterval(() => {
     const speaking: Record<string, boolean> = {};
-    for (const r of remoteAudio.values()) if (rms(r.meter) > -50) speaking[r.userId] = true;
+    for (const [key, r] of remoteAudio) if (!key.endsWith(':screen_audio') && rms(r.meter) > -50) speaking[r.userId] = true;
     const me = getApp().me?.id;
     const v = getV();
     if (me && mic && !v.muted && !v.serverMuted && (usePrefs.getState().inputMode === 'vad' || v.pttActive) && mic.levelDb() > -50) speaking[me] = true;
@@ -414,6 +429,23 @@ export async function leaveVoice() {
   await closing;
 }
 
+/** the server lost our seat (it restarted, or we were offline too long): get back in quietly */
+let rejoining = false;
+export async function rejoinSilently() {
+  const { guildId, channelId } = getV();
+  if (!channelId || rejoining) return;
+  rejoining = true;
+  try {
+    rejoinTries = 1; // no join sound
+    await teardown(false);
+    setV({ channelId: null });
+    await joinVoice(guildId, channelId);
+  } finally {
+    rejoinTries = 0;
+    rejoining = false;
+  }
+}
+
 /** Gateway: a moderator moved you to another voice channel. */
 export function onVoiceMove(d: { guildId: string | null; channelId: string }) {
   if (!getV().channelId || getV().channelId === d.channelId) return;
@@ -511,14 +543,22 @@ export async function startStream(sourceId: string) {
   await window.mncord?.capture.selectSource(sourceId);
   const media = await navigator.mediaDevices.getDisplayMedia({
     video: { width: { ideal: q.width }, height: { ideal: q.height }, frameRate: { ideal: q.fps, max: q.fps } },
-    audio: prefs.streamAudio && sourceId.startsWith('screen:'),
+    // stream sound is music / game audio: never echo-cancel, denoise or level it (that's for the mic only),
+    // and don't capture mncord's own playback (the call), so nobody hears themselves in your stream
+    audio: sourceId.startsWith('screen:')
+      ? ({ echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 2, sampleRate: 48000, restrictOwnAudio: true, suppressLocalAudioPlayback: false } as MediaTrackConstraints)
+      : false,
   });
   const video = media.getVideoTracks()[0];
   if (!video) return;
   video.contentHint = q.fps >= 60 || prefs.streamMode === 'gaming' ? 'motion' : 'detail';
   await e.publish(video, 'screen', { maxBitrate: q.bitrate, maxFramerate: q.fps, degradation: q.fps >= 60 ? 'maintain-framerate' : 'maintain-resolution' });
   const audio = media.getAudioTracks()[0];
-  if (audio) await e.publish(audio, 'screen_audio', { maxBitrate: 256_000 });
+  if (audio) {
+    audio.enabled = prefs.streamAudio; // "Mute stream audio" can be flipped live
+    await e.publish(audio, 'screen_audio', { maxBitrate: 256_000 });
+  }
+  liveSource = sourceId;
   video.addEventListener('ended', () => void stopStream());
   setTile(getApp().me?.id ?? 'me', 'screen', video);
   setV({ streaming: true });
@@ -526,11 +566,53 @@ export async function startStream(sourceId: string) {
   publishState();
 }
 
+/** what you're streaming right now (to switch source / change quality without stopping) */
+let liveSource: string | null = null;
+export const currentStreamSource = () => liveSource;
+
+/** Discord-style: change quality while live (no need to stop the stream) */
+async function retuneStream() {
+  const e = engine;
+  if (!e || !getV().streaming) return;
+  const me = getApp().me?.id ?? 'me';
+  const video = useMedia.getState().tiles[me]?.screen;
+  if (!video) return;
+  const cap = await api<{ streamCap: string }>('GET', '/voice/stream-cap').then((r) => r.streamCap).catch(() => '1080p60');
+  const q = streamQuality(cap);
+  await video.applyConstraints({ width: { ideal: q.width }, height: { ideal: q.height }, frameRate: { ideal: q.fps, max: q.fps } }).catch(() => {});
+  video.contentHint = q.fps >= 60 || usePrefs.getState().streamMode === 'gaming' ? 'motion' : 'detail';
+  await e.setSendLimits('screen', { maxBitrate: q.bitrate, maxFramerate: q.fps, degradation: q.fps >= 60 ? 'maintain-framerate' : 'maintain-resolution' });
+}
+usePrefs.subscribe((s, prev) => {
+  if (!getV().streaming) return;
+  if (s.streamRes !== prev.streamRes || s.streamFps !== prev.streamFps || s.streamMode !== prev.streamMode) void retuneStream();
+  if (s.streamAudio !== prev.streamAudio) engine?.localTrack('screen_audio')?.then((t) => t && (t.enabled = s.streamAudio));
+});
+
+/** pick another window / screen while live: the new picture replaces the old one, viewers stay */
+export async function switchStreamSource(sourceId: string) {
+  const e = engine;
+  if (!e || !getV().streaming) return startStream(sourceId);
+  const q = streamQuality(await api<{ streamCap: string }>('GET', '/voice/stream-cap').then((r) => r.streamCap).catch(() => '1080p60'));
+  await window.mncord?.capture.selectSource(sourceId);
+  const media = await navigator.mediaDevices.getDisplayMedia({ video: { width: { ideal: q.width }, height: { ideal: q.height }, frameRate: { ideal: q.fps, max: q.fps } }, audio: false });
+  const video = media.getVideoTracks()[0];
+  if (!video) return;
+  const me = getApp().me?.id ?? 'me';
+  const old = useMedia.getState().tiles[me]?.screen;
+  await e.replaceTrack('screen', video);
+  video.addEventListener('ended', () => void stopStream());
+  old?.stop();
+  liveSource = sourceId;
+  setTile(me, 'screen', video);
+}
+
 export async function stopStream() {
   const e = engine;
   if (!e || !getV().streaming) return;
   await e.unpublish('screen');
   await e.unpublish('screen_audio');
+  liveSource = null;
   setTile(getApp().me?.id ?? 'me', 'screen', undefined);
   setV({ streaming: false });
   playSound('stream_stop');
@@ -584,7 +666,9 @@ setInterval(() => {
         void syncSubscriptions(p.userId, p.sources, p.mids);
       }
     })
-    .catch(() => {});
+    .catch((err: { status?: number; code?: string }) => {
+      if (err?.code === 'not_in_voice' || err?.status === 409) void rejoinSilently();
+    });
 }, 8000);
 
 /** ping to the voice server, refreshed every 3 s while in a call */
