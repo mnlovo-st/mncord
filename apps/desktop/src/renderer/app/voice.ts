@@ -167,16 +167,26 @@ function startSpeakingMeter() {
 
 const micSettings = (): MicSettings => withDefaults(usePrefs.getState().mic, getV().suppression);
 
+/** the exact device you picked; if it's gone (unplugged), fall back to the Windows default */
+export async function getMic(deviceId: string, base: MediaTrackConstraints) {
+  if (deviceId && deviceId !== 'default') {
+    try {
+      return await navigator.mediaDevices.getUserMedia({ audio: { ...base, deviceId: { exact: deviceId } } });
+    } catch (e) {
+      if ((e as Error).name !== 'OverconstrainedError' && (e as Error).name !== 'NotFoundError') throw e;
+    }
+  }
+  return navigator.mediaDevices.getUserMedia({ audio: base });
+}
+
 /** Opens the microphone: either the full mncord chain, or raw (exactly what the device gives, untouched). */
 async function openMic(): Promise<MicChain> {
   const p = usePrefs.getState();
-  const device = p.inputDeviceId !== 'default' ? { ideal: p.inputDeviceId } : undefined;
-  if (p.rawMic) {
-    const s = await navigator.mediaDevices.getUserMedia({ audio: { deviceId: device, echoCancellation: false, noiseSuppression: false, autoGainControl: false, sampleRate: 48000 } });
-    return createRawMic(s);
-  }
-  const s = await navigator.mediaDevices.getUserMedia({ audio: { deviceId: device, echoCancellation: p.echoCancellation, noiseSuppression: false, autoGainControl: p.autoGain, channelCount: 1, sampleRate: 48000 } });
-  return createMicChain(s, micSettings());
+  const base: MediaTrackConstraints = p.rawMic
+    ? { echoCancellation: false, noiseSuppression: false, autoGainControl: false, sampleRate: 48000 }
+    : { echoCancellation: p.echoCancellation, noiseSuppression: false, autoGainControl: p.autoGain, channelCount: 1, sampleRate: 48000 };
+  const s = await getMic(p.inputDeviceId, base);
+  return p.rawMic ? createRawMic(s) : createMicChain(s, micSettings());
 }
 let lastBitrate = 96_000;
 /** raw mic: no DTX (every moment is sent as it is) and at least 128 kbps */

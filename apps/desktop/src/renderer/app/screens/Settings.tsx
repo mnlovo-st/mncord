@@ -18,7 +18,7 @@ import { api, ApiError, avatarUrl, signOut } from '../api';
 import { applyLang, errorText } from '../i18n';
 import { setPrefs, usePrefs } from '../prefs';
 import { set, useStore } from '../store';
-import { setSuppression } from '../voice';
+import { getMic, setSuppression } from '../voice';
 import { currentGame, KNOWN_GAMES } from '../activity';
 import { playSound, SOUND_NAMES, type SoundName } from '../sounds';
 import { inputProfileOf, setInputProfile, type InputProfile } from './AudioMenus';
@@ -539,11 +539,7 @@ function VoiceTab() {
     let raf = 0;
     let live = true;
     void (async () => {
-      const raw = await navigator.mediaDevices.getUserMedia({
-        audio: p.rawMic
-          ? { deviceId: p.inputDeviceId !== 'default' ? { ideal: p.inputDeviceId } : undefined, echoCancellation: false, noiseSuppression: false, autoGainControl: false, sampleRate: 48000 }
-          : { deviceId: p.inputDeviceId !== 'default' ? { ideal: p.inputDeviceId } : undefined, echoCancellation: p.echoCancellation, noiseSuppression: false, autoGainControl: p.autoGain, channelCount: 1, sampleRate: 48000 },
-      });
+      const raw = await getMic(p.inputDeviceId, p.rawMic ? { echoCancellation: false, noiseSuppression: false, autoGainControl: false, sampleRate: 48000 } : { echoCancellation: p.echoCancellation, noiseSuppression: false, autoGainControl: p.autoGain, channelCount: 1, sampleRate: 48000 });
       if (!live) return raw.getTracks().forEach((x) => x.stop());
       chain.current = p.rawMic ? await createRawMic(raw) : await createMicChain(raw, withDefaults(p.mic, p.suppression));
       chain.current.setMonitoring(monitor);

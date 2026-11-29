@@ -3,6 +3,22 @@ export interface Release { version: string; date: string; en: string[]; ar: stri
 
 export const CHANGELOG: Release[] = [
   {
+    version: '1.2.9',
+    date: '2026-11-29',
+    en: [
+      'All-new profile cosmetics: 24 avatar decorations, 15 profile effects, 18 display-name styles and 16 nameplates, redrawn from scratch',
+      'Tags with icons and four looks (solid, gradient, glass, outline)',
+      'Share button works like Discord: Stop Streaming, Change Stream, Stream Quality and Share Stream Audio',
+      'Fixed: picking a microphone now really uses that microphone',
+    ],
+    ar: [
+      'زينة بروفايل جديدة كلياً: 24 إطار، 15 تأثير، 18 ستايل اسم و16 خلفية اسم، مرسومة من الصفر',
+      'التاقز صارت فيها رموز وأربع أشكال (عادي، متدرج، زجاجي، محدد)',
+      'زر الشير مثل دسكورد: إيقاف البث، تغيير البث، جودة البث ومشاركة صوت البث',
+      'انحلت: اختيار المايك صار يستخدم المايك اللي اخترته فعلاً',
+    ],
+  },
+  {
     version: '1.2.8',
     date: '2026-11-29',
     en: [

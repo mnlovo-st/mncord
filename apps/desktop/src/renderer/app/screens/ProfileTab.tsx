@@ -6,7 +6,7 @@ import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Avatar } from '../../ui/Avatar';
 import { Button } from '../../ui/Button';
-import { DECORATIONS, EFFECTS, LINK_LABEL, LINK_TYPES, NAMEPLATES, NAME_STYLES, nameplateClass, ProfileEffect, ProfileLinks, StyledName, UserTag } from '../../ui/Cosmetics';
+import { cosLabel, DECORATIONS, EFFECTS, LINK_LABEL, LINK_TYPES, NAMEPLATES, NAME_STYLES, nameplateClass, ProfileEffect, ProfileLinks, StyledName, TAG_COLORS, TAG_ICONS, TAG_LOOKS, UserTag, type TagLook } from '../../ui/Cosmetics';
 import { DevBadge } from '../../ui/DevBadge';
 import { ImageCropper } from '../../ui/ImageCropper';
 import { Input } from '../../ui/Input';
@@ -54,14 +54,14 @@ export function usePictureUpload(onError: (e: unknown) => void) {
 function Choice({ label, active, onClick, children }: { label: string; active: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
     <button type="button" aria-label={label} title={label} aria-pressed={active} onClick={onClick}
-      className={cn('relative grid h-[72px] place-items-center overflow-hidden rounded-lg border-2 bg-surface transition-colors hover:bg-surface-hover', active ? 'border-accent' : 'border-transparent')}>
+      className={cn('relative grid h-[76px] place-items-center overflow-visible rounded-lg border-2 bg-bg-deep/60 transition-all hover:bg-surface-hover', active ? 'border-accent shadow-[0_0_0_3px_color-mix(in_srgb,var(--c-accent)_30%,transparent)]' : 'border-transparent')}>
       {children}
     </button>
   );
 }
 
 export function ProfileTab() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const me = useStore((s) => s.me)!;
   const init = { displayName: me.displayName ?? '', pronouns: me.pronouns ?? '', bio: me.bio ?? '', status: me.customStatus?.text ?? '', color: me.accentColor ?? null, style: (me.style ?? {}) as ProfileStyle };
   const [p, setP] = useState(init);
@@ -107,7 +107,13 @@ export function ProfileTab() {
 
   const banner = me.bannerKey ? avatarUrl(me.bannerKey) : undefined;
   const name = p.displayName || me.username;
-  const label = (group: string, id: string | null) => (id ? t(`cos.${group}.${id}`) : t('cos.none'));
+  const lang = i18n.language;
+  const label = (group: 'decoration' | 'effect' | 'nameStyle' | 'nameplate', id: string | null) => (id ? cosLabel(group, id, lang) : t('cos.none'));
+  const tag = p.style.tag ?? null;
+  const setTag = (patch: Partial<{ text: string; color: string; icon: string | null; look: TagLook }>) => {
+    const next = { text: tag?.text ?? '', color: tag?.color ?? '#7c3aed', icon: tag?.icon ?? null, look: (tag?.look ?? 'gradient') as TagLook, ...patch };
+    setP({ ...p, style: { ...p.style, tag: next.text || next.icon ? next : null } });
+  };
   return (
     <>
       <h1 className="mb-5 font-display text-lg font-semibold">{t('profileEdit.title')}</h1>
@@ -153,25 +159,25 @@ export function ProfileTab() {
             <p className="mb-1 font-display font-semibold">{t('cos.title')}</p>
             <p className="mb-4 text-xs text-muted">{t('cos.sub')}</p>
             <p className="mb-2 text-2xs font-bold uppercase tracking-wide text-muted">{t('cos.decoration._')} · <span className="normal-case text-faint">{label('decoration', p.style.decoration ?? null)}</span></p>
-            <div className="mb-4 grid grid-cols-4 gap-2 sm:grid-cols-8">
+            <div className="mb-5 grid max-h-[300px] grid-cols-4 gap-2 overflow-y-auto p-1 sm:grid-cols-6">
               <Choice label={t('cos.none')} active={!p.style.decoration} onClick={() => st('decoration', null)}><span className="text-xs text-faint">✕</span></Choice>
-              {DECORATIONS.map((d) => <Choice key={d} label={t(`cos.decoration.${d}`)} active={p.style.decoration === d} onClick={() => st('decoration', d)}><Avatar name={name} src={avatarUrl(me.avatarKey)} size={36} decoration={d} /></Choice>)}
+              {DECORATIONS.map((d) => <Choice key={d} label={label('decoration', d)} active={p.style.decoration === d} onClick={() => st('decoration', d)}><Avatar name={name} src={avatarUrl(me.avatarKey)} size={40} decoration={d} /></Choice>)}
             </div>
             <p className="mb-2 text-2xs font-bold uppercase tracking-wide text-muted">{t('cos.effect._')} · <span className="normal-case text-faint">{label('effect', p.style.effect ?? null)}</span></p>
-            <div className="mb-4 grid grid-cols-4 gap-2 sm:grid-cols-7">
+            <div className="mb-5 grid max-h-[260px] grid-cols-3 gap-2 overflow-y-auto p-1 sm:grid-cols-4">
               <Choice label={t('cos.none')} active={!p.style.effect} onClick={() => st('effect', null)}><span className="text-xs text-faint">✕</span></Choice>
-              {EFFECTS.map((d) => <Choice key={d} label={t(`cos.effect.${d}`)} active={p.style.effect === d} onClick={() => st('effect', d)}><ProfileEffect id={d} /><span className="relative z-20 text-xs font-medium">{t(`cos.effect.${d}`)}</span></Choice>)}
+              {EFFECTS.map((d) => <Choice key={d} label={label('effect', d)} active={p.style.effect === d} onClick={() => st('effect', d)}><span className="absolute inset-0 bg-[linear-gradient(135deg,color-mix(in_srgb,var(--c-accent)_35%,#000),#0b0f19)]" /><ProfileEffect id={d} /><span className="relative z-20 rounded bg-black/40 px-1.5 text-[11px] font-semibold text-white">{label('effect', d)}</span></Choice>)}
             </div>
             <p className="mb-2 text-2xs font-bold uppercase tracking-wide text-muted">{t('cos.nameStyle._')}</p>
-            <div className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <div className="mb-5 grid max-h-[260px] grid-cols-2 gap-2 overflow-y-auto p-1 sm:grid-cols-3">
               <Choice label={t('cos.none')} active={!p.style.nameStyle} onClick={() => st('nameStyle', null)}><span className="font-display font-bold">{name}</span></Choice>
-              {NAME_STYLES.map((d) => <Choice key={d} label={t(`cos.nameStyle.${d}`)} active={p.style.nameStyle === d} onClick={() => st('nameStyle', d)}><StyledName style={{ nameStyle: d }} className="truncate px-2 font-display text-lg font-extrabold">{name}</StyledName></Choice>)}
+              {NAME_STYLES.map((d) => <Choice key={d} label={label('nameStyle', d)} active={p.style.nameStyle === d} onClick={() => st('nameStyle', d)}><StyledName style={{ nameStyle: d }} className="truncate px-2 font-display text-lg font-extrabold">{name}</StyledName></Choice>)}
             </div>
             <p className="mb-2 text-2xs font-bold uppercase tracking-wide text-muted">{t('cos.nameplate._')}</p>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <div className="grid max-h-[260px] grid-cols-1 gap-2 overflow-y-auto p-1 sm:grid-cols-2">
               <Choice label={t('cos.none')} active={!p.style.nameplate} onClick={() => st('nameplate', null)}><span className="text-xs text-faint">✕</span></Choice>
               {NAMEPLATES.map((d) => (
-                <Choice key={d} label={t(`cos.nameplate.${d}`)} active={p.style.nameplate === d} onClick={() => st('nameplate', d)}>
+                <Choice key={d} label={label('nameplate', d)} active={p.style.nameplate === d} onClick={() => st('nameplate', d)}>
                   <span className={cn('flex h-10 w-[90%] items-center gap-2 rounded-md px-2', nameplateClass({ nameplate: d }))}><Avatar name={name} src={avatarUrl(me.avatarKey)} size={24} /><span className="truncate text-sm font-medium">{name}</span></span>
                 </Choice>
               ))}
@@ -181,11 +187,27 @@ export function ProfileTab() {
           {/* tag next to your name + connected accounts */}
           <div className="rounded-xl border border-border p-4">
             <p className="mb-2 text-2xs font-bold uppercase tracking-wide text-muted">{t('cos.tag')}</p>
-            <div className="mb-1 flex flex-wrap items-center gap-2">
-              <input value={p.style.tag?.text ?? ''} maxLength={6} placeholder="VOID" aria-label={t('cos.tag')} onChange={(e) => setP({ ...p, style: { ...p.style, tag: e.target.value.trim() ? { text: e.target.value.toUpperCase(), color: p.style.tag?.color ?? '#7c3aed' } : null } })}
+            <div className="mb-3 flex flex-wrap items-center gap-3">
+              <input value={tag?.text ?? ''} maxLength={6} placeholder="VOID" aria-label={t('cos.tag')} onChange={(e) => setTag({ text: e.target.value.toUpperCase() })}
                 className="h-9 w-28 rounded-sm border border-border-input bg-surface-input px-2 font-display font-bold uppercase text-text outline-none focus:border-focus" />
-              <input type="color" value={p.style.tag?.color ?? '#7c3aed'} aria-label={t('profileEdit.color')} onChange={(e) => p.style.tag && setP({ ...p, style: { ...p.style, tag: { ...p.style.tag, color: e.target.value } } })} className="h-9 w-12 cursor-pointer rounded-sm bg-transparent" />
-              <UserTag tag={p.style.tag} />
+              <div className="flex gap-1">
+                {TAG_LOOKS.map((lk) => (
+                  <button key={lk} type="button" onClick={() => setTag({ look: lk })} className={cn('rounded-md p-1', (tag?.look ?? 'gradient') === lk ? 'bg-surface-selected' : 'hover:bg-surface-hover')}>
+                    <UserTag tag={{ text: tag?.text || 'TAG', color: tag?.color ?? '#7c3aed', icon: tag?.icon, look: lk }} />
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="mb-3 flex flex-wrap gap-1.5">
+              <button type="button" onClick={() => setTag({ icon: null })} className={cn('grid size-8 place-items-center rounded-md text-xs text-faint', !tag?.icon ? 'bg-surface-selected' : 'hover:bg-surface-hover')}>✕</button>
+              {Object.entries(TAG_ICONS).map(([k, Icon]) => (
+                <button key={k} type="button" aria-label={k} onClick={() => setTag({ icon: k })} className={cn('grid size-8 place-items-center rounded-md', tag?.icon === k ? 'bg-accent text-on-accent' : 'text-muted hover:bg-surface-hover hover:text-text')}><Icon className="size-4" /></button>
+              ))}
+            </div>
+            <div className="mb-2 flex flex-wrap items-center gap-1.5">
+              {TAG_COLORS.map((c) => <button key={c} type="button" aria-label={c} onClick={() => setTag({ color: c })} className="size-6 rounded-full transition-transform hover:scale-110" style={{ background: c, boxShadow: tag?.color === c ? '0 0 0 2px var(--c-bg), 0 0 0 4px var(--c-text)' : undefined }} />)}
+              <input type="color" value={tag?.color ?? '#7c3aed'} aria-label={t('profileEdit.color')} onChange={(e) => setTag({ color: e.target.value })} className="h-7 w-9 cursor-pointer rounded bg-transparent" />
+              <span className="ms-2"><UserTag tag={tag} size="md" /></span>
             </div>
             <p className="mb-4 text-xs text-faint">{t('cos.tagSub')}</p>
             <p className="mb-2 text-2xs font-bold uppercase tracking-wide text-muted">{t('cos.links')}</p>

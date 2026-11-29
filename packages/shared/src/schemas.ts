@@ -106,7 +106,7 @@ export const UpdateProfileInput = z.object({
     effect: z.string().regex(/^[a-z0-9-]{1,32}$/).nullable().optional(),
     nameStyle: z.string().regex(/^[a-z0-9-]{1,32}$/).nullable().optional(),
     nameplate: z.string().regex(/^[a-z0-9-]{1,32}$/).nullable().optional(),
-    tag: z.object({ text: z.string().trim().min(1).max(6), color: z.string().regex(/^#[0-9a-f]{6}$/i) }).nullable().optional(),
+    tag: z.object({ text: z.string().trim().max(6), color: z.string().regex(/^#[0-9a-f]{6}$/i), icon: z.string().regex(/^[a-z0-9-]{1,24}$/).nullable().optional(), look: z.enum(['solid', 'gradient', 'glass', 'outline']).nullable().optional() }).nullable().optional(),
     links: z.array(z.object({ type: z.enum(['instagram', 'youtube', 'tiktok', 'playstation', 'xbox', 'steam', 'twitch', 'x', 'snapchat', 'github', 'spotify', 'epic', 'website']), handle: z.string().trim().min(1).max(100) })).max(12).optional(),
   }).nullable().optional(),
 });

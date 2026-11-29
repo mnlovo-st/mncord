@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { Slider } from '../../ui/Slider';
 import { cn } from '../../ui/cn';
 import { setPrefs, usePrefs } from '../prefs';
-import { micLevel, setSuppression } from '../voice';
+import { getMic, micLevel, setSuppression } from '../voice';
 
 export type InputProfile = 'isolation' | 'studio' | 'custom';
 export function inputProfileOf(p: { rawMic: boolean; suppression: string; mic: object }): InputProfile {
@@ -118,7 +118,7 @@ function InputLevel() {
       raf = requestAnimationFrame(read);
     };
     if (micLevel() === null) {
-      void navigator.mediaDevices.getUserMedia({ audio: { deviceId: deviceId !== 'default' ? { ideal: deviceId } : undefined } }).then((s) => {
+      void getMic(deviceId, {}).then((s) => {
         const ctx = new AudioContext();
         analyser = ctx.createAnalyser();
         analyser.fftSize = 1024;

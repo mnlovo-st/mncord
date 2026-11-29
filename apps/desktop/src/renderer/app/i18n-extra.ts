@@ -52,6 +52,7 @@ export const EN_EXTRA: Dict = {
   live: {
     apps: 'Applications', entireScreen: 'Entire screen', shareScreen: 'Share screen', noSources: 'Nothing to share here yet.', streamMode: 'Stream mode',
     mode: { gaming: 'Gaming', gamingSub: 'Smoother video (1440p, 60 fps)', screenshare: 'Screenshare', screenshareSub: 'Clearer text (1080p, 15 fps)', custom: 'Custom' },
+    stopStreaming: 'Stop Streaming', changeStream: 'Change Stream', streamQuality: 'Stream Quality', shareAudio: 'Share Stream Audio',
     streamSettings: 'Stream settings', liveHint: 'change quality, sound or what you share without stopping', sharing: 'Sharing now', switchTo: 'Share this instead', stopWatching: 'Stop watching',
     resolution: 'Screen resolution', frameRate: 'Frame rate', muteAudio: 'Mute stream audio', audioMuted: 'audio muted', popOut: 'Pop out',
   },
@@ -137,6 +138,7 @@ export const AR_EXTRA: Dict = {
   live: {
     apps: 'التطبيقات', entireScreen: 'الشاشة كاملة', shareScreen: 'مشاركة الشاشة', noSources: 'ما في شي للمشاركة هنا.', streamMode: 'وضع البث',
     mode: { gaming: 'ألعاب', gamingSub: 'فيديو أنعم (1440p، 60 فريم)', screenshare: 'مشاركة شاشة', screenshareSub: 'نص أوضح (1080p، 15 فريم)', custom: 'مخصص' },
+    stopStreaming: 'إيقاف البث', changeStream: 'تغيير البث', streamQuality: 'جودة البث', shareAudio: 'مشاركة صوت البث',
     streamSettings: 'إعدادات البث', liveHint: 'غيّر الجودة أو الصوت أو اللي تشاركه بدون ما توقف البث', sharing: 'تشاركه الحين', switchTo: 'شارك هذا بداله', stopWatching: 'إيقاف المشاهدة',
     resolution: 'دقة الشاشة', frameRate: 'الفريمات', muteAudio: 'كتم صوت البث', audioMuted: 'الصوت مكتوم', popOut: 'نافذة منبثقة',
   },
