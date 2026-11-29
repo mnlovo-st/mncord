@@ -3,6 +3,18 @@ export interface Release { version: string; date: string; en: string[]; ar: stri
 
 export const CHANGELOG: Release[] = [
   {
+    version: '1.3.0',
+    date: '2026-11-29',
+    en: [
+      'Profile cosmetics are now painted artwork: 40 avatar decorations (wings, crowns, horns, flames, moons, dragons and more)',
+      '16 illustrated profile effects and 18 painted nameplates',
+    ],
+    ar: [
+      'زينة البروفايل صارت رسومات احترافية: 40 إطار للصورة (أجنحة، تيجان، قرون، لهب، أقمار، تنانين وغيرها)',
+      '16 تأثير بروفايل مرسوم و18 خلفية اسم مرسومة',
+    ],
+  },
+  {
     version: '1.2.9',
     date: '2026-11-29',
     en: [
