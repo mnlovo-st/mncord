@@ -48,9 +48,9 @@ export function StatusPicker({ onClose }: { onClose: () => void }) {
   return (
     <div ref={ref} role="dialog" aria-label={me.displayName ?? me.username} className="anim-pop fixed bottom-[60px] start-2 z-50 w-[300px] overflow-hidden rounded-xl bg-popover shadow-pop">
       <ProfileEffect id={me.style?.effect} />
-      <div className="h-[72px] bg-cover bg-center" style={banner ? { backgroundImage: `url(${banner})` } : { background: color ?? 'linear-gradient(120deg, color-mix(in srgb, var(--c-accent) 55%, #000), color-mix(in srgb, var(--c-text-link) 40%, #000))' }} />
+      <div className="h-[88px] bg-cover bg-center" style={banner ? { backgroundImage: `url(${banner})` } : { background: color ?? 'linear-gradient(120deg, color-mix(in srgb, var(--c-accent) 55%, #000), color-mix(in srgb, var(--c-text-link) 40%, #000))' }} />
       <div className="relative px-4 pb-3">
-        <div className="-mt-11 mb-2 w-fit rounded-full border-[6px] border-popover">
+        <div className="-mt-[46px] mb-3 w-fit rounded-full border-[6px] border-popover">
           <Avatar name={me.displayName ?? me.username} src={avatarUrl(me.avatarKey)} size={80} status={me.status === 'invisible' ? 'offline' : me.status} cutout="border-popover" decoration={me.style?.decoration} />
         </div>
         <p className="flex items-center gap-2 font-display text-xl font-bold leading-tight" dir="auto"><StyledName style={me.style}>{me.displayName ?? me.username}</StyledName><DevBadge flags={me.flags} size="md" /></p>

@@ -404,7 +404,7 @@ function MemberRow({ m, on, guild }: { m: Member; on: boolean; guild: Guild }) {
   return (
     <li className={on ? '' : 'opacity-40 hover:opacity-100'}>
       <UserContextMenu userId={m.userId} guildId={guild.id}>
-        <div className={cn2('flex h-[42px] cursor-pointer items-center gap-3 rounded-sm px-2 hover:bg-surface-hover', on && nameplateClass(u.style))} onClick={(e) => openProfile(m.userId, e)}>
+        <div className={cn2('flex h-[44px] cursor-pointer items-center gap-3 rounded-md px-2.5 hover:bg-surface-hover', on && nameplateClass(u.style))} onClick={(e) => openProfile(m.userId, e)}>
           <Avatar name={name} src={avatarUrl(u.avatarKey)} size={32} status={on ? presenceStatus(presence) : 'offline'} decoration={on ? u.style?.decoration : null} />
           <span className="min-w-0 flex-1 leading-tight">
             <span className="flex items-center gap-1.5">
@@ -461,12 +461,12 @@ function MemberList({ guild }: { guild: Guild }) {
   return (
     <aside aria-label={t('guild.members')} style={{ width: membersW }} className="relative hidden shrink-0 overflow-y-auto overflow-x-hidden bg-surface px-2 py-4 [scrollbar-gutter:stable] lg:block">
       <Resizer side="start" onDrag={(dx) => setPrefs({ membersW: Math.min(380, Math.max(200, usePrefs.getState().membersW - dx)) })} />
-      <h3 className="px-2 text-2xs font-bold uppercase tracking-wide text-faint">{t('guild.online')} — {online.length}</h3>
-      <ul className="mb-4 mt-1 flex flex-col gap-0.5">{online.map((m) => <MemberRow key={m.userId} m={m} on guild={guild} />)}</ul>
+      <h3 className="px-2.5 pt-1 text-2xs font-bold uppercase tracking-wide text-faint">{t('guild.online')} — {online.length}</h3>
+      <ul className="mb-5 mt-1.5 flex flex-col gap-[3px]">{online.map((m) => <MemberRow key={m.userId} m={m} on guild={guild} />)}</ul>
       {offline.length > 0 && (
         <>
-          <h3 className="px-2 text-2xs font-bold uppercase tracking-wide text-faint">{t('guild.offline')} — {offline.length}</h3>
-          <ul className="mt-1 flex flex-col gap-0.5">{offline.map((m) => <MemberRow key={m.userId} m={m} on={false} guild={guild} />)}</ul>
+          <h3 className="px-2.5 text-2xs font-bold uppercase tracking-wide text-faint">{t('guild.offline')} — {offline.length}</h3>
+          <ul className="mt-1.5 flex flex-col gap-[3px]">{offline.map((m) => <MemberRow key={m.userId} m={m} on={false} guild={guild} />)}</ul>
         </>
       )}
     </aside>

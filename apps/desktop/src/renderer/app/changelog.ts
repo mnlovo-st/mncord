@@ -3,6 +3,22 @@ export interface Release { version: string; date: string; en: string[]; ar: stri
 
 export const CHANGELOG: Release[] = [
   {
+    version: '1.3.1',
+    date: '2026-11-30',
+    en: [
+      'Avatar decorations now all sit at the same, tidier size',
+      'Profile card and server member list re-spaced so everything lines up cleanly',
+      'Profile effects stay on the banner and edges, so your name and bio stay readable',
+      'More choice, including simple styles: 14 new decorations, 10 new effects and 12 gradient nameplates',
+    ],
+    ar: [
+      'كل إطارات الصورة صارت بنفس الحجم وأرتب',
+      'كرت البروفايل وقائمة الأعضاء بالسيرفر صارت مسافاتها مرتبة ومريحة للعين',
+      'تأثيرات البروفايل صارت على البنر والأطراف بس، فاسمك ونبذتك تبين واضحة',
+      'خيارات أكثر منها البسيطة: 14 إطار جديد، 10 تأثيرات جديدة و12 خلفية اسم متدرجة',
+    ],
+  },
+  {
     version: '1.3.0',
     date: '2026-11-29',
     en: [

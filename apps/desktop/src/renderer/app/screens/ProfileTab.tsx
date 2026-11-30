@@ -51,10 +51,10 @@ export function usePictureUpload(onError: (e: unknown) => void) {
   return { busy, pick: (kind: 'avatar' | 'banner', f?: File) => f && setCropping({ kind, file: f }), cropper };
 }
 
-function Choice({ label, active, onClick, children }: { label: string; active: boolean; onClick: () => void; children: React.ReactNode }) {
+function Choice({ label, active, onClick, children, tall }: { label: string; active: boolean; onClick: () => void; children: React.ReactNode; tall?: boolean }) {
   return (
     <button type="button" aria-label={label} title={label} aria-pressed={active} onClick={onClick}
-      className={cn('relative grid h-[76px] place-items-center overflow-visible rounded-lg border-2 bg-bg-deep/60 transition-all hover:bg-surface-hover', active ? 'border-accent shadow-[0_0_0_3px_color-mix(in_srgb,var(--c-accent)_30%,transparent)]' : 'border-transparent')}>
+      className={cn('relative grid place-items-center overflow-hidden rounded-lg', tall ? 'h-[132px]' : 'h-[76px]', ' border-2 bg-bg-deep/60 transition-all hover:bg-surface-hover', active ? 'border-accent shadow-[0_0_0_3px_color-mix(in_srgb,var(--c-accent)_30%,transparent)]' : 'border-transparent')}>
       {children}
     </button>
   );
@@ -165,8 +165,8 @@ export function ProfileTab() {
             </div>
             <p className="mb-2 text-2xs font-bold uppercase tracking-wide text-muted">{t('cos.effect._')} · <span className="normal-case text-faint">{label('effect', p.style.effect ?? null)}</span></p>
             <div className="mb-5 grid max-h-[260px] grid-cols-3 gap-2 overflow-y-auto p-1 sm:grid-cols-4">
-              <Choice label={t('cos.none')} active={!p.style.effect} onClick={() => st('effect', null)}><span className="text-xs text-faint">✕</span></Choice>
-              {EFFECTS.map((d) => <Choice key={d} label={label('effect', d)} active={p.style.effect === d} onClick={() => st('effect', d)}><span className="absolute inset-0 bg-[linear-gradient(135deg,color-mix(in_srgb,var(--c-accent)_35%,#000),#0b0f19)]" /><ProfileEffect id={d} /><span className="relative z-20 rounded bg-black/40 px-1.5 text-[11px] font-semibold text-white">{label('effect', d)}</span></Choice>)}
+              <Choice tall label={t('cos.none')} active={!p.style.effect} onClick={() => st('effect', null)}><span className="text-xs text-faint">✕</span></Choice>
+              {EFFECTS.map((d) => <Choice tall key={d} label={label('effect', d)} active={p.style.effect === d} onClick={() => st('effect', d)}><span className="absolute inset-0 bg-[linear-gradient(135deg,color-mix(in_srgb,var(--c-accent)_35%,#000),#0b0f19)]" /><ProfileEffect id={d} /><span className="absolute inset-x-1 bottom-1 z-20 truncate rounded bg-black/50 px-1.5 text-center text-[11px] font-semibold text-white">{label('effect', d)}</span></Choice>)}
             </div>
             <p className="mb-2 text-2xs font-bold uppercase tracking-wide text-muted">{t('cos.nameStyle._')}</p>
             <div className="mb-5 grid max-h-[260px] grid-cols-2 gap-2 overflow-y-auto p-1 sm:grid-cols-3">
@@ -248,12 +248,12 @@ export function ProfileTab() {
         {/* live preview, like the card others see */}
         <div>
           <p className="mb-2 text-2xs font-bold uppercase tracking-wide text-muted">{t('profileEdit.preview')}</p>
-          <div className="sticky top-0 overflow-hidden rounded-xl bg-popover shadow-pop">
+          <div className="sticky top-0 mx-auto w-full max-w-[300px] overflow-hidden rounded-xl bg-popover shadow-pop">
             <div className="relative">
               <ProfileEffect id={p.style.effect} />
-              <div className="h-[106px] bg-cover bg-center" style={banner ? { backgroundImage: `url(${banner})` } : { background: hex(p.color) ?? 'linear-gradient(120deg, color-mix(in srgb, var(--c-accent) 55%, #000), color-mix(in srgb, var(--c-text-link) 40%, #000))' }} />
+              <div className="h-[105px] bg-cover bg-center" style={banner ? { backgroundImage: `url(${banner})` } : { background: hex(p.color) ?? 'linear-gradient(120deg, color-mix(in srgb, var(--c-accent) 55%, #000), color-mix(in srgb, var(--c-text-link) 40%, #000))' }} />
               <div className="px-4 pb-4">
-                <div className="-mt-10 mb-2 w-fit rounded-full border-[6px] border-popover">
+                <div className="-mt-[46px] mb-3 w-fit rounded-full border-[6px] border-popover">
                   <Avatar name={name} src={avatarUrl(me.avatarKey)} size={80} status="online" cutout="border-popover" decoration={p.style.decoration} />
                 </div>
                 <p className="flex items-center gap-2 font-display text-xl font-bold" dir="auto"><StyledName style={p.style}>{name}</StyledName><DevBadge flags={me.flags} size="md" /><UserTag tag={p.style.tag} /></p>

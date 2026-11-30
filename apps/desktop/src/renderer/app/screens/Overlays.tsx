@@ -68,11 +68,11 @@ export function ProfileCard() {
   };
 
   return (
-    <div ref={ref} role="dialog" aria-label={p?.displayName ?? p?.username ?? ''} className="anim-pop fixed z-50 max-h-[calc(100vh-48px)] w-[340px] overflow-y-auto rounded-xl bg-popover shadow-pop" style={pos}>
+    <div ref={ref} role="dialog" aria-label={p?.displayName ?? p?.username ?? ''} className="anim-pop fixed z-50 max-h-[calc(100vh-48px)] w-[300px] overflow-y-auto overflow-x-hidden rounded-xl bg-popover shadow-pop" style={pos}>
       <ProfileEffect id={(liveUser?.style ?? p?.style)?.effect} />
-      <div className="h-[96px]" style={{ background: bannerBg(p?.bannerKey, p?.accentColor) }} />
-      <div className="px-4 pb-4">
-        <div className="-mt-10 mb-2 w-fit rounded-full border-[6px] border-popover"><Avatar name={p?.displayName ?? p?.username ?? '…'} src={avatarUrl(liveUser?.avatarKey ?? p?.avatarKey)} size={80} status={status} cutout="border-popover" decoration={(liveUser?.style ?? p?.style)?.decoration} /></div>
+      <div className="h-[105px]" style={{ background: bannerBg(p?.bannerKey, p?.accentColor) }} />
+      <div className="relative px-4 pb-4">
+        <div className="-mt-[46px] mb-3 w-fit rounded-full border-[6px] border-popover"><Avatar name={p?.displayName ?? p?.username ?? '…'} src={avatarUrl(liveUser?.avatarKey ?? p?.avatarKey)} size={80} status={status} cutout="border-popover" decoration={(liveUser?.style ?? p?.style)?.decoration} /></div>
         {!p ? (
           <div className="h-24 animate-pulse rounded-md bg-surface-raised" />
         ) : (
