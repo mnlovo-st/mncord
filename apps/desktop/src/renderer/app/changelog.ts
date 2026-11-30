@@ -3,6 +3,18 @@ export interface Release { version: string; date: string; en: string[]; ar: stri
 
 export const CHANGELOG: Release[] = [
   {
+    version: '1.3.2',
+    date: '2026-11-30',
+    en: [
+      'Way more to choose from: 23 new decorations (ears, halo, crown, bow, laurel, flames, 8-bit and more)',
+      '15 new profile effects, 18 new patterned nameplates and 16 new name styles',
+    ],
+    ar: [
+      'خيارات أكثر بكثير: 23 إطار جديد (أذان، هالة، تاج، فيونكة، إكليل، لهب، 8 بت وغيرها)',
+      '15 تأثير بروفايل جديد، 18 خلفية اسم بنقشات جديدة و16 ستايل اسم جديد',
+    ],
+  },
+  {
     version: '1.3.1',
     date: '2026-11-30',
     en: [
