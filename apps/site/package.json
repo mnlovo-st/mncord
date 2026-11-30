@@ -1,0 +1,9 @@
+{
+  "name": "@mncord/site",
+  "private": true,
+  "description": "Download page at https://mncord.pages.dev (Cloudflare Pages). /download always points at the newest release.",
+  "scripts": {
+    "dev": "npx --prefix ../edge wrangler pages dev public --port 8788",
+    "deploy": "npx --prefix ../edge wrangler pages deploy public --project-name mncord --branch main"
+  }
+}
