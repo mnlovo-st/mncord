@@ -3,6 +3,18 @@ export interface Release { version: string; date: string; en: string[]; ar: stri
 
 export const CHANGELOG: Release[] = [
   {
+    version: '1.3.5',
+    date: '2026-12-01',
+    en: [
+      '22 new painted decorations: Christmas wreath, koi fish, lotus, headphones, game controller, frog friend, witch hat, cosmic wings and more',
+      '14 new profile effects (blue flames, cherry moon, feathers, lightning, sunset clouds…) and 11 new painted nameplates',
+    ],
+    ar: [
+      '22 إطار مرسوم جديد: إكليل الكريسماس، سمك الكوي، اللوتس، سماعات، يد تحكم، ضفدع، قبعة ساحرة، أجنحة كونية وغيرها',
+      '14 تأثير بروفايل جديد (لهب أزرق، قمر وكرز، ريش، برق، غيوم الغروب…) و11 خلفية اسم مرسومة جديدة',
+    ],
+  },
+  {
     version: '1.3.4',
     date: '2026-11-30',
     en: ['24 new name styles: neon in pink, green and orange, platinum, handwritten, meme, arcade, candy cane, heartbeat, sparkle and more'],
