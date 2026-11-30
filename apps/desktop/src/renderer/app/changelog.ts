@@ -3,6 +3,18 @@ export interface Release { version: string; date: string; en: string[]; ar: stri
 
 export const CHANGELOG: Release[] = [
   {
+    version: '1.3.3',
+    date: '2026-11-30',
+    en: [
+      '18 more decorations: angel wings, little devil, paws, gems, ghosts, bats, mushrooms, cherries, planets and more',
+      '14 new profile effects, 14 new nameplates (camo, marble, plaid, full moon, equalizer, pixel land…) and 14 new name styles',
+    ],
+    ar: [
+      '18 إطار إضافي: أجنحة ملاك، شيطان صغير، مخالب، جواهر، أشباح، خفافيش، فطر، كرز، كواكب وغيرها',
+      '14 تأثير بروفايل جديد، 14 خلفية اسم جديدة (تمويه، رخام، كاروهات، بدر، معادل صوت، أرض بكسل…) و14 ستايل اسم جديد',
+    ],
+  },
+  {
     version: '1.3.2',
     date: '2026-11-30',
     en: [

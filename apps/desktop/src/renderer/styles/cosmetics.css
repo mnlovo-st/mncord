@@ -54,6 +54,20 @@
 .cx-name-midnight { background-image: linear-gradient(90deg, #c7d2fe, #6366f1, #312e81, #6366f1, #c7d2fe); filter: drop-shadow(0 0 6px rgb(99 102 241 / .5)); }
 .cx-name-gamer { background-image: linear-gradient(90deg, #ff0040, #ffb000, #00ff80, #00b0ff, #c000ff, #ff0040); background-size: 300% auto; animation-duration: 1.6s; filter: drop-shadow(0 0 4px rgb(255 255 255 / .25)); }
 .cx-name-glow { color: #ffffff !important; background: none; animation: cx-neon 3s ease-in-out infinite; text-shadow: 0 0 6px rgb(255 255 255 / .9), 0 0 14px rgb(255 255 255 / .5); }
+.cx-name-bronze { background-image: linear-gradient(100deg, #7c4a1e, #e0a96d 30%, #a0632b 50%, #f3cf9f 65%, #7c4a1e); background-size: 250% auto; animation: cx-shine 4s ease-in-out infinite; filter: drop-shadow(0 1px 0 rgb(50 25 5 / .7)); }
+.cx-name-silver { background-image: linear-gradient(100deg, #94a3b8, #f8fafc 30%, #cbd5e1 50%, #ffffff 65%, #94a3b8); background-size: 250% auto; animation: cx-shine 4s ease-in-out infinite; filter: drop-shadow(0 1px 0 rgb(15 23 42 / .7)); }
+.cx-name-copper { background-image: linear-gradient(90deg, #fed7aa, #fb923c, #ea580c, #fb923c, #fed7aa); filter: drop-shadow(0 0 4px rgb(194 65 12 / .45)); }
+.cx-name-peach { color: #fdc5a6 !important; background: none; animation: none; text-shadow: 0 0 8px rgb(251 146 60 / .35); }
+.cx-name-lavender { color: #d8b4fe !important; background: none; animation: none; text-shadow: 0 0 8px rgb(192 132 252 / .4); }
+.cx-name-cotton { background-image: linear-gradient(90deg, #f9a8d4, #a5b4fc, #f9a8d4); }
+.cx-name-electric { color: #dbeafe !important; background: none; animation: cx-neon 1.4s ease-in-out infinite; text-shadow: 0 0 3px #fff, 0 0 8px #60a5fa, 0 0 16px #2563eb; }
+.cx-name-blood { background-image: linear-gradient(180deg, #fecaca, #dc2626 55%, #7f1d1d); background-size: auto; animation: none; filter: drop-shadow(0 0 6px rgb(220 38 38 / .55)); }
+.cx-name-matrix { color: #86efac !important; background: none; animation: cx-neon 2s steps(2) infinite; font-family: var(--font-mono, monospace) !important; text-shadow: 0 0 6px #22c55e; }
+.cx-name-sunflower { background-image: linear-gradient(90deg, #fef08a, #facc15, #f59e0b, #facc15, #fef08a); filter: drop-shadow(0 1px 0 rgb(120 53 15 / .6)); }
+.cx-name-ghost { color: rgb(241 245 249 / .55) !important; background: none; animation: cx-neon 3.5s ease-in-out infinite; text-shadow: 0 0 10px rgb(226 232 240 / .6); }
+.cx-name-frost { color: #f0f9ff !important; background: none; animation: none; text-shadow: 0 0 2px #bae6fd, 0 0 8px #38bdf8, 0 1px 0 #0c4a6e; }
+.cx-name-ocean2 { background-image: linear-gradient(180deg, #a5f3fc, #22d3ee 55%, #0891b2); background-size: auto; animation: none; filter: drop-shadow(0 0 5px rgb(14 116 144 / .6)); }
+.cx-name-comic { color: #fde047 !important; background: none; animation: none; -webkit-text-stroke: 1px #000; paint-order: stroke fill; text-shadow: 2px 2px 0 #ef4444; font-weight: 900 !important; }
 
 /* ===== nameplates: painted art on the right that fades into the row ===== */
 .cx-plate { position: relative; isolation: isolate; overflow: hidden; }
