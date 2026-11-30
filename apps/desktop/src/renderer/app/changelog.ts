@@ -3,6 +3,12 @@ export interface Release { version: string; date: string; en: string[]; ar: stri
 
 export const CHANGELOG: Release[] = [
   {
+    version: '1.3.4',
+    date: '2026-11-30',
+    en: ['24 new name styles: neon in pink, green and orange, platinum, handwritten, meme, arcade, candy cane, heartbeat, sparkle and more'],
+    ar: ['24 ستايل اسم جديد: نيون وردي وأخضر وبرتقالي، بلاتيني، خط يد، ميم، أركيد، عصا الحلوى، نبض، لمعان وغيرها'],
+  },
+  {
     version: '1.3.3',
     date: '2026-11-30',
     en: [
