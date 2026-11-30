@@ -13,3 +13,5 @@ infra/dev-bin/
 apps/desktop/.env.production
 apps/desktop/release/
 !apps/desktop/.env
+
+.wrangler/
